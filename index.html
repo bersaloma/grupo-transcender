@@ -774,22 +774,17 @@ body.topo-on .topo-gatilho{top:auto;bottom:auto;top:calc(var(--topo-h,70px) - 4p
   .rv-dica{width:100%;text-align:center}
 }
 /* avisos um por vez, com a arte */
-.revela.avisos-rv{height:auto;display:grid;justify-items:center;margin-top:6px}
+.revela.avisos-rv{height:auto;display:grid;justify-items:center;align-items:center;margin-top:6px}
 .avisos-rv .rv-item{grid-area:1/1;position:relative;left:auto;top:auto;transform:translateY(24px)}
 .avisos-rv .rv-item.on{transform:none}
 .avisos-rv .rv-item.saiu{transform:translateY(-40px)}
 .avisos-rv .rv-pe{position:static;grid-area:2/1;margin-top:14px}
-.avisos-rv .rv-item{width:min(820px,100%);display:flex;align-items:center;gap:24px;text-align:left;background:#E3F3FC;border-color:#BFE3F6;padding:20px}
+.avisos-rv .rv-item{width:auto;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;background:transparent;border:0;box-shadow:none;padding:0}
 .avisos-rv .rv-n{color:var(--titulo);background:#fff}
 .av-img{flex:none;border:0;padding:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -14px rgba(23,74,107,.5)}
-.av-img img{display:block;height:min(52vh,400px);width:auto;max-width:44vw}
-.av-txt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
-.av-txt p{margin:0!important;font-size:19px!important}
+.av-img img{display:block;height:min(58vh,480px);width:auto;max-width:100%}
 @media (max-width:700px) and (orientation:portrait){
-  .avisos-rv .rv-item{flex-direction:column;gap:12px;padding:14px;text-align:center}
-  .av-txt{align-items:center}
-  .av-img img{height:auto;width:auto;max-width:100%;max-height:30vh}
-  .av-txt p{font-size:15px!important}
+  .av-img img{height:auto;width:auto;max-width:100%;max-height:46vh}
 }
 .dir-busca{position:sticky;top:8px;z-index:20;max-width:848px;margin:14px auto 0;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #CBE7F7;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 10px 24px -14px rgba(23,74,107,.4);color:var(--indigo)}
 @media (max-width:880px){ .dir-busca{margin-left:16px;margin-right:16px} }
@@ -1703,14 +1698,14 @@ const B = {
 const revela = (lista,rotulo,cls="") => `<div class="revela ${cls}" data-revela data-k="0">${lista.map((x,i)=>`<div class="rv-item${i===0?" on":""}"><span class="rv-n">${rotulo(i)}</span><p>${x}</p></div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver a próxima</span></div></div>`;
 const AVISOS = [
-  {img:"tema.jpg", txt:"Grupo Transcender convida: Reunião Temática aos sábados. Início às 19:00 e término às 21:00. Venha participar!"},
-  {img:"gt-eventos.jpg", txt:"Sábado, 05/12, às 14h, via Zoom: Reunião do GT de Eventos, para organizar o cronograma da maratona e definir os detalhes.", copiar:"gteventos"},
-  {img:"administrativa.jpg", txt:"Sábado, 05/12, das 19h às 21h, via Zoom: Reunião Administrativa. Sua presença fortalece o serviço e a nossa irmandade."},
-  {img:"diversitona.jpg", txt:"<strong>DIVERSITONA 2027</strong>, 1ª Maratona da Diversidade em Unidade: de 24/12, às 17h, até 01/01, às 17h (horário de Brasília). Oito dias, 96 reuniões e 192 horas de recuperação, com temáticas, roletas, painéis da diversidade e saraus. Venha participar e servir com a gente! 💙", copiar:"diversitona"}
+  {img:"tema.jpg"},
+  {img:"gt-eventos.jpg", copiar:"gteventos"},
+  {img:"administrativa.jpg"},
+  {img:"diversitona.jpg", copiar:"diversitona"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="Fim dos avisos">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
     <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" loading="lazy"></button>
-    <div class="av-txt"><span class="rv-n">Aviso ${i+1}</span><p>${a.txt}</p>${a.copiar?`<button type="button" class="pill claro" data-copiar-aviso="${a.copiar}">📋 Colar no chat</button>`:""}</div></div>`).join("")}
+    ${a.copiar?`<button type="button" class="pill claro" data-copiar-aviso="${a.copiar}">📋 Colar no chat</button>`:""}</div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver o próximo</span></div></div>`;
 const din = (itens,cls="") => `<div class="dinamica ${cls}">${itens.map(([b,s])=>`<div class="din"><strong class="din-t">${b}</strong>${s?`<span>${s}</span>`:""}</div>`).join("")}</div>`;
 
