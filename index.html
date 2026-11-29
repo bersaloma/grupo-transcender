@@ -787,6 +787,8 @@ body.topo-on .topo-gatilho{top:auto;bottom:auto;top:calc(var(--topo-h,70px) - 4p
 .av-seta{border:0;background:none;color:var(--titulo);font-size:40px;line-height:1;width:44px;height:44px;cursor:pointer;padding:0 0 6px}
 .av-seta:disabled{opacity:.2;cursor:default}
 .av-copiar[hidden]{display:none}
+.av-fim{grid-area:3/1;justify-self:stretch;margin-top:14px!important;visibility:hidden;opacity:0;transition:opacity .4s}
+.av-fim.on{visibility:visible;opacity:1}
 @media (max-width:700px) and (orientation:portrait){
   .av-img{width:min(100%,50vh)}
   .av-img img{height:auto;width:100%;max-height:none}
@@ -1659,7 +1661,7 @@ const B = {
         <div class="acoes-passo"><button class="pill claro" data-ir="servidores">👥 Quadro de servidores</button></div>
         <div class="fala" style="margin-top:14px"><p>Alguém gostaria de se indicar para servir?</p></div>
         <div class="nota azul">Em caso de eletiva, abriremos para perguntas. Em seguida, levaremos a pessoa autoindicada para a sala de espera e iniciaremos a votação. Após a decisão coletiva, receberemos a pessoa autoindicada de volta com respeito e amorosidade.</div>`}),
-  avisos: () => ({t:"Avisos e recados à irmandade", html: `<div class="fala"><p>Alguém tem mais algum aviso ou recado à irmandade?</p></div>` + avisosRevela(AVISOS)}),
+  avisos: () => ({t:"Avisos e recados à irmandade", html: avisosRevela(AVISOS)}),
   leitura: (titulo, frase, link, botao, op={}) => ({t:titulo, azul:true, html:`
     <div class="fala"><p>${op.fala || `Vamos fazer agora a leitura ${frase}.`}</p></div>
     <div class="acoes-passo"><a class="pill rosa js-link" data-link="${link}" href="#" target="_blank" rel="noopener">📖 ${botao}</a>${op.semCopiar?"":`<button class="pill claro" data-copiar="${CONFIG[link]||""}" data-msg="Link copiado">📋 Copiar link</button>`}</div>`}),
@@ -1709,6 +1711,7 @@ const AVISOS = [
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}" data-copiar="${a.copiar||""}">
     <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button></div>`).join("")}
   <div class="av-nav"><button type="button" class="av-seta" data-rv="-1" aria-label="Aviso anterior">‹</button><button type="button" class="pill claro av-copiar" data-copiar-aviso="${lista[0].copiar||""}"${lista[0].copiar?"":" hidden"}>📋 Colar no chat</button><button type="button" class="av-seta" data-rv="1" aria-label="Próximo aviso">›</button></div>
+  <div class="fala av-fim"><p>Alguém tem mais algum aviso ou recado à irmandade?</p></div>
   <div class="rv-pe" hidden><div class="rv-prog"><span></span></div><span class="rv-cont"></span><span class="rv-dica"></span></div></div>`;
 const din = (itens,cls="") => `<div class="dinamica ${cls}">${itens.map(([b,s])=>`<div class="din"><strong class="din-t">${b}</strong>${s?`<span>${s}</span>`:""}</div>`).join("")}</div>`;
 
@@ -2597,6 +2600,7 @@ function rvIr(el,k){
   el.querySelector(".rv-cont").textContent=(k+1)+" de "+n;
   el.querySelector(".rv-dica").textContent = k<n-1 ? (matchMedia("(pointer:coarse)").matches ? (el.dataset.fim!==undefined?"Deslize para cima para ver o próximo":"Deslize para cima para ver a próxima") : (el.dataset.fim!==undefined?"Role o mouse para ver o próximo":"Role o mouse para ver a próxima")) : (el.dataset.fim ?? "Fim da leitura");
   const cp=el.querySelector(".av-copiar"); if(cp){ const c=its[k].dataset.copiar; cp.dataset.copiarAviso=c; cp.hidden=!c;
+    el.querySelector(".av-fim").classList.toggle("on",k===n-1);
     el.querySelectorAll(".av-seta").forEach(b=>b.disabled = (+b.dataset.rv<0 ? k===0 : k===n-1)); }
 }
 function rvPasso(d){
