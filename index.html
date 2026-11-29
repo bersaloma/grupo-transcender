@@ -1698,8 +1698,8 @@ const B = {
 const revela = (lista,rotulo,cls="") => `<div class="revela ${cls}" data-revela data-k="0">${lista.map((x,i)=>`<div class="rv-item${i===0?" on":""}"><span class="rv-n">${rotulo(i)}</span><p>${x}</p></div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver a próxima</span></div></div>`;
 const AVISOS = [
-  {img:"gt-eventos.jpg", copiar:"gteventos"},
   {img:"administrativa.jpg"},
+  {img:"gt-eventos.jpg", copiar:"gteventos"},
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="Fim dos avisos">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
