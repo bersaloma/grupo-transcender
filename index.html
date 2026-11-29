@@ -778,13 +778,17 @@ body.topo-on .topo-gatilho{top:auto;bottom:auto;top:calc(var(--topo-h,70px) - 4p
 .avisos-rv .rv-item{grid-area:1/1;position:relative;left:auto;top:auto;transform:translateY(24px)}
 .avisos-rv .rv-item.on{transform:none}
 .avisos-rv .rv-item.saiu{transform:translateY(-40px)}
-.avisos-rv .rv-pe{position:static;grid-area:2/1;margin-top:14px}
+.avisos-rv .rv-pe{display:none}
 .avisos-rv .rv-item{width:auto;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;background:transparent;border:0;box-shadow:none;padding:0}
 .avisos-rv .rv-n{color:var(--titulo);background:#fff}
 .av-img{flex:none;border:0;padding:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -14px rgba(23,74,107,.5)}
-.av-img img{display:block;height:min(58vh,480px);width:auto;max-width:100%;aspect-ratio:1}
+.av-img img{display:block;height:min(62vh,540px);width:auto;max-width:100%;aspect-ratio:1}
+.av-nav{grid-area:2/1;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px;min-height:52px}
+.av-seta{border:0;background:none;color:var(--titulo);font-size:40px;line-height:1;width:44px;height:44px;cursor:pointer;padding:0 0 6px}
+.av-seta:disabled{opacity:.2;cursor:default}
+.av-copiar[hidden]{display:none}
 @media (max-width:700px) and (orientation:portrait){
-  .av-img{width:min(100%,40vh)}
+  .av-img{width:min(100%,50vh)}
   .av-img img{height:auto;width:100%;max-height:none}
 }
 .dir-busca{position:sticky;top:8px;z-index:20;max-width:848px;margin:14px auto 0;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #CBE7F7;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 10px 24px -14px rgba(23,74,107,.4);color:var(--indigo)}
@@ -1655,8 +1659,7 @@ const B = {
         <div class="acoes-passo"><button class="pill claro" data-ir="servidores">👥 Quadro de servidores</button></div>
         <div class="fala" style="margin-top:14px"><p>Alguém gostaria de se indicar para servir?</p></div>
         <div class="nota azul">Em caso de eletiva, abriremos para perguntas. Em seguida, levaremos a pessoa autoindicada para a sala de espera e iniciaremos a votação. Após a decisão coletiva, receberemos a pessoa autoindicada de volta com respeito e amorosidade.</div>`}),
-  avisos: () => ({t:"Avisos e recados à irmandade", html: avisosRevela(AVISOS) + `
-    <div class="fala" style="margin-top:16px"><p>Alguém tem mais algum aviso ou recado à irmandade?</p></div>`}),
+  avisos: () => ({t:"Avisos e recados à irmandade", html: `<div class="fala"><p>Alguém tem mais algum aviso ou recado à irmandade?</p></div>` + avisosRevela(AVISOS)}),
   leitura: (titulo, frase, link, botao, op={}) => ({t:titulo, azul:true, html:`
     <div class="fala"><p>${op.fala || `Vamos fazer agora a leitura ${frase}.`}</p></div>
     <div class="acoes-passo"><a class="pill rosa js-link" data-link="${link}" href="#" target="_blank" rel="noopener">📖 ${botao}</a>${op.semCopiar?"":`<button class="pill claro" data-copiar="${CONFIG[link]||""}" data-msg="Link copiado">📋 Copiar link</button>`}</div>`}),
@@ -1703,10 +1706,10 @@ const AVISOS = [
   {img:"gt-eventos.jpg", copiar:"gteventos"},
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
-const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
-    <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button>
-    ${a.copiar?`<button type="button" class="pill claro" data-copiar-aviso="${a.copiar}">📋 Colar no chat</button>`:""}</div>`).join("")}
-  <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver o próximo</span></div></div>`;
+const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}" data-copiar="${a.copiar||""}">
+    <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button></div>`).join("")}
+  <div class="av-nav"><button type="button" class="av-seta" data-rv="-1" aria-label="Aviso anterior">‹</button><button type="button" class="pill claro av-copiar" data-copiar-aviso="${lista[0].copiar||""}"${lista[0].copiar?"":" hidden"}>📋 Colar no chat</button><button type="button" class="av-seta" data-rv="1" aria-label="Próximo aviso">›</button></div>
+  <div class="rv-pe" hidden><div class="rv-prog"><span></span></div><span class="rv-cont"></span><span class="rv-dica"></span></div></div>`;
 const din = (itens,cls="") => `<div class="dinamica ${cls}">${itens.map(([b,s])=>`<div class="din"><strong class="din-t">${b}</strong>${s?`<span>${s}</span>`:""}</div>`).join("")}</div>`;
 
 /* ---------- roteiros ---------- */
@@ -2593,6 +2596,8 @@ function rvIr(el,k){
   el.querySelector(".rv-prog span").style.width=((k+1)/n*100)+"%";
   el.querySelector(".rv-cont").textContent=(k+1)+" de "+n;
   el.querySelector(".rv-dica").textContent = k<n-1 ? (matchMedia("(pointer:coarse)").matches ? (el.dataset.fim!==undefined?"Deslize para cima para ver o próximo":"Deslize para cima para ver a próxima") : (el.dataset.fim!==undefined?"Role o mouse para ver o próximo":"Role o mouse para ver a próxima")) : (el.dataset.fim ?? "Fim da leitura");
+  const cp=el.querySelector(".av-copiar"); if(cp){ const c=its[k].dataset.copiar; cp.dataset.copiarAviso=c; cp.hidden=!c;
+    el.querySelectorAll(".av-seta").forEach(b=>b.disabled = (+b.dataset.rv<0 ? k===0 : k===n-1)); }
 }
 function rvPasso(d){
   const el=rvAtivo(); if(!el) return false;
@@ -2808,7 +2813,7 @@ https://chat.whatsapp.com/Lnqqgzw3g508QM2gUl19FO?s=cl&p=i&iam=2
 https://diversitona2027.vercel.app/
 ✨ Compartilhe com seu grupo e vamos levar essa mensagem adiante!`
 };
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-copiar-aviso]"); if(b && AVISO_TXT[b.dataset.copiarAviso]) copiar(AVISO_TXT[b.dataset.copiarAviso],"Texto copiado, é só colar no chat"); });
+document.addEventListener("click",e=>{ const sv=e.target.closest("[data-rv]"); if(sv){ rvPasso(+sv.dataset.rv); return; } const b=e.target.closest("[data-copiar-aviso]"); if(b && AVISO_TXT[b.dataset.copiarAviso]) copiar(AVISO_TXT[b.dataset.copiarAviso],"Texto copiado, é só colar no chat"); });
 /* ---------- convite em pop-up ---------- */
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-convite]");
