@@ -782,9 +782,10 @@ body.topo-on .topo-gatilho{top:auto;bottom:auto;top:calc(var(--topo-h,70px) - 4p
 .avisos-rv .rv-item{width:auto;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;background:transparent;border:0;box-shadow:none;padding:0}
 .avisos-rv .rv-n{color:var(--titulo);background:#fff}
 .av-img{flex:none;border:0;padding:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px -14px rgba(23,74,107,.5)}
-.av-img img{display:block;height:min(58vh,480px);width:auto;max-width:100%}
+.av-img img{display:block;height:min(58vh,480px);width:auto;max-width:100%;aspect-ratio:1}
 @media (max-width:700px) and (orientation:portrait){
-  .av-img img{height:auto;width:auto;max-width:100%;max-height:46vh}
+  .av-img{width:min(100%,40vh)}
+  .av-img img{height:auto;width:100%;max-height:none}
 }
 .dir-busca{position:sticky;top:8px;z-index:20;max-width:848px;margin:14px auto 0;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #CBE7F7;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 10px 24px -14px rgba(23,74,107,.4);color:var(--indigo)}
 @media (max-width:880px){ .dir-busca{margin-left:16px;margin-right:16px} }
@@ -1703,7 +1704,7 @@ const AVISOS = [
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="Fim dos avisos">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
-    <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" loading="lazy"></button>
+    <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button>
     ${a.copiar?`<button type="button" class="pill claro" data-copiar-aviso="${a.copiar}">📋 Colar no chat</button>`:""}</div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver o próximo</span></div></div>`;
 const din = (itens,cls="") => `<div class="dinamica ${cls}">${itens.map(([b,s])=>`<div class="din"><strong class="din-t">${b}</strong>${s?`<span>${s}</span>`:""}</div>`).join("")}</div>`;
