@@ -1703,7 +1703,7 @@ const AVISOS = [
   {img:"gt-eventos.jpg", copiar:"gteventos"},
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
-const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="Fim dos avisos">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
+const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}">
     <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button>
     ${a.copiar?`<button type="button" class="pill claro" data-copiar-aviso="${a.copiar}">📋 Colar no chat</button>`:""}</div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver o próximo</span></div></div>`;
@@ -2592,7 +2592,7 @@ function rvIr(el,k){
   el.dataset.k=k;
   el.querySelector(".rv-prog span").style.width=((k+1)/n*100)+"%";
   el.querySelector(".rv-cont").textContent=(k+1)+" de "+n;
-  el.querySelector(".rv-dica").textContent = k<n-1 ? (matchMedia("(pointer:coarse)").matches ? (el.dataset.fim?"Deslize para cima para ver o próximo":"Deslize para cima para ver a próxima") : (el.dataset.fim?"Role o mouse para ver o próximo":"Role o mouse para ver a próxima")) : (el.dataset.fim||"Fim da leitura");
+  el.querySelector(".rv-dica").textContent = k<n-1 ? (matchMedia("(pointer:coarse)").matches ? (el.dataset.fim!==undefined?"Deslize para cima para ver o próximo":"Deslize para cima para ver a próxima") : (el.dataset.fim!==undefined?"Role o mouse para ver o próximo":"Role o mouse para ver a próxima")) : (el.dataset.fim ?? "Fim da leitura");
 }
 function rvPasso(d){
   const el=rvAtivo(); if(!el) return false;
