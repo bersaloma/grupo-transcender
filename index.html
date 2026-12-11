@@ -1505,9 +1505,9 @@ const abertura = (tipo) => ({k:"Pessoa em serviço", t:"Abertura da Reunião", h
     <p>Boa noite a todas as pessoas presentes, e sejam bem-vindas ao Grupo Transcender de Narcóticos Anônimos.</p>
     <p>Meu nome é ${nomeSpan}, sou uma pessoa adicta em recuperação e hoje estou servindo na moderação desta reunião.</p>
     <p>${tipo}</p>
-    <p>Para começar, vamos fazer um instante de silêncio pelas pessoas adictas que ainda sofrem, seguido da <span class="rosa">Oração da Serenidade</span>.</p></div>`});
+    <p>Para começar, vamos fazer um instante de silêncio, seguido da <span class="rosa">Oração da Serenidade</span>.</p></div>`});
 
-const FECHADA = (nome) => `Esta é uma ${nome}: só podem participar pessoas adictas ou que acreditam ter problemas com drogas.`;
+const FECHADA = () => `Esta é uma reunião fechada para membros e pessoas que acreditam ter problemas com drogas.`;
 
 const B = {
   quemSomos: () => ({k:"Quem somos", t:"O que é o Grupo Transcender?", azul:true, html:`<div class="fala">
