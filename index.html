@@ -235,9 +235,9 @@ body.topo-on .seta-voltar{display:none}
 
 .pix{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .pix img{width:170px;border-radius:16px;box-shadow:var(--sombra);background:#fff;padding:6px}
-.pix .dados{text-align:center;flex:1;min-width:220px}
+.pix .dados{text-align:center;flex:1 1 220px;min-width:0;max-width:100%}
 .pix .dados small{display:block;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:13px;color:var(--azul-forte)}
-.pix .dados strong{display:block;font-weight:700;font-size:clamp(21px,5.4vw,32px);line-height:1.25;overflow-wrap:normal;margin:6px 0 8px;background:#fff;border-radius:14px;padding:10px 14px;letter-spacing:.01em}
+.pix .dados strong{display:block;font-weight:700;font-size:clamp(21px,5.4vw,32px);line-height:1.25;overflow-wrap:anywhere;word-break:normal;min-width:0;max-width:100%;box-sizing:border-box;margin:6px 0 8px;background:#fff;border-radius:14px;padding:10px 14px;letter-spacing:.01em}
 .pix .pix-lab{font-size:15px;font-weight:700;color:var(--azul-forte)}
 .copiar{margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:var(--indigo);color:#fff;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px}
 
@@ -1151,6 +1151,31 @@ body.com-lateral .lat-bt{display:flex}
 .home-top{justify-content:flex-start!important;text-align:left}
 .quadro-tit,.ep-card h4,.evite h4{text-align:left!important}
 #lista-servidores>.mesa-card,#lista-servidores>.quadro-tit,#lista-servidores>.tab-wrap{align-self:stretch;width:auto;max-width:none;margin-left:0;margin-right:0}
+
+/* Dois tempos da temática e cronômetro integrado ao sorteio. */
+.din-tempos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.din-turno{min-width:0}
+.din-turno h4{font-family:"DM Serif Display",Georgia,serif;font-size:26px;font-weight:400;color:var(--titulo);margin:0 0 12px}
+.dinamica.dupla{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dinamica.dupla .din{min-width:0;text-align:center;padding:16px 10px}
+.dinamica.dupla .din span{display:block;margin-top:8px;font-size:13px;color:var(--indigo)}
+.sorteio-timer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:16px;padding:14px 18px;border-radius:18px;background:#fff;border:1px solid #CBE7F7;min-width:0}
+.sorteio-tempo{display:flex;align-items:center;gap:14px;color:var(--indigo)}
+.sorteio-tempo>span{font-size:14px;font-weight:600;max-width:90px}
+.sorteio-tempo output{font-family:"Inter",system-ui,sans-serif;font-size:clamp(40px,5vw,64px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.sorteio-controles{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.sorteio-controles label{display:grid;gap:4px;font-size:12px;color:var(--indigo)}
+.sorteio-controles input{width:76px;max-width:100%;padding:10px 8px;border:1px solid #CBE7F7;border-radius:10px;font:inherit;font-size:18px;color:var(--indigo);background:#fff}
+.sorteio-controles .pill{padding:11px 14px;font-size:14px}
+@media(max-width:700px){
+  .din-tempos{grid-template-columns:1fr;gap:16px}
+  .sorteio-timer{padding:12px}
+  .sorteio-tempo{justify-content:space-between;width:100%}
+  .sorteio-controles{justify-content:flex-end;width:100%}
+  .pix{gap:12px}
+  .pix img{width:min(150px,45%);height:auto}
+  .pix .dados strong{font-size:clamp(18px,4.5vw,24px);padding:10px}
+}
 </style>
 </head>
 <body>
@@ -1614,6 +1639,14 @@ const B = {
         <div class="pres-tempo"><span></span></div>
       </div>
     </div>
+    <div class="sorteio-timer" role="group" aria-label="Tempo da partilha junto ao sorteio">
+      <div class="sorteio-tempo"><span>Tempo de partilha</span><output data-partilha-tempo role="timer" aria-label="Tempo restante da partilha">10:00</output></div>
+      <div class="sorteio-controles">
+        <label>Minutos<input data-partilha-minutos type="number" min="1" max="180" step="1" value="10" inputmode="numeric" aria-label="Minutos da partilha"></label>
+        <button type="button" class="pill" data-partilha-acao="iniciar">Iniciar</button>
+        <button type="button" class="pill claro" data-partilha-acao="reiniciar">Reiniciar</button>
+      </div>
+    </div>
 `}),
   t3: () => ({k:"Melhores momentos", t:"3ª Tradição", html:`
     <div class="citacao">${T3}</div>
@@ -1636,7 +1669,7 @@ const B = {
         <button class="copiar" data-copiar="${CONFIG.PIX}">Copiar chave</button>
       </div>
     </div>
-    <div class="nota azul">Nossa Maratona da Virada está chegando e queremos fazer dela um momento especial. Estamos juntando R$ 70,00 para uma literatura que vai ser sorteada no evento (R$ 50,00 do livro mais o frete). Cada contribuição, de qualquer valor, nos aproxima disso. Faça parte com a gente! 🩵</div>`}),
+    <div class="nota azul"><strong>Diversitona 2027 — 1ª Maratona da Diversidade em Unidade</strong><br>Nosso grupo está arrecadando R$ 70,00 para uma literatura que será sorteada no evento: R$ 50,00 pelo livro e R$ 20,00 pelo frete. As contribuições dos membros são voluntárias. Contribua com o valor que puder.</div>`}),
   servico: () => ({k:"Serviço", t:"Servir também é 7ª Tradição!", html:`<div class="fala">
         <p>Fortalecemos nossa recuperação e nossos laços servindo à irmandade de NA. Para fazer parte do corpo de serviço do grupo, sugerimos:</p></div>
         <ul class="lista" style="margin-top:12px">
@@ -1690,7 +1723,6 @@ const B = {
 const revela = (lista,rotulo,cls="") => `<div class="revela ${cls}" data-revela data-k="0">${lista.map((x,i)=>`<div class="rv-item${i===0?" on":""}"><span class="rv-n">${rotulo(i)}</span><p>${x}</p></div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver a próxima</span></div></div>`;
 const AVISOS = [
-  {img:"administrativa.jpg"},
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}" data-copiar="${a.copiar||""}">
@@ -1774,7 +1806,16 @@ const ROTEIROS = {
       B.usou(),
       B.evite(),
       B.t1(),
-      {t:"Dinâmica da Reunião", azul:true, html: din([["Meditação<br>Diária",""],["Temática<br>30 minutos",""],["Melhores<br>momentos",""]],"tri")},
+      {t:"Dinâmica da Reunião", azul:true, html: `
+        <div class="din-tempos">
+          <section class="din-turno" aria-label="Primeiro tempo"><h4>1º tempo</h4>
+            ${din([["Meditação<br>diária","1º momento"],["Temática<br>30 minutos","2º momento"]],"dupla")}
+          </section>
+          <section class="din-turno" aria-label="Segundo tempo"><h4>2º tempo</h4>
+            ${din([["Melhores<br>momentos","3º momento"],["Partilhas<br>livres","4º momento"]],"dupla")}
+          </section>
+        </div>`},
+      FASE("1º tempo"),
       B.meditacao(true),
       {k:"Temática", t:"Início da Temática", html:`<div class="fala"><p>Vamos iniciar nossa temática. Gostaríamos de agradecer sua presença por ter aceito nosso convite. A partilha será de 30 minutos. Boa partilha!</p></div>
         <div class="acoes-passo"><button class="pill" data-timer="30">Iniciar 30 minutos</button><a class="pill claro" href="placas.html?seq=5min,2min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
@@ -1788,7 +1829,7 @@ const ROTEIROS = {
         <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>
         <div class="contadores"><div class="contador" data-cont="participantes"><span class="ct-rot">Participantes</span><button type="button" class="ct-bt" data-ct="-1" aria-label="Diminuir">−</button><b class="ct-v" data-ct-v>0</b><button type="button" class="ct-bt" data-ct="1" aria-label="Aumentar">+</button></div></div>`},
       {k:"Temática", t:"Momento de agradecimento", azul:true, html:`<div class="fala"><p>O grupo agradece pela oportunidade de construirmos juntos a nossa recuperação. Nada se compara à energia de um grupo de pessoas buscando e alcançando o mesmo propósito.</p><p>Vamos abrir os áudios e agradecer pela partilha!</p></div>`},
-      FASE("Melhores Momentos"),
+      FASE("2º tempo · Melhores Momentos"),
       B.t3(),
       B.conquistas(),
       B.t7(),
@@ -1981,6 +2022,7 @@ function escolher(m){
   render(); $("#status").textContent="Pronto para iniciar.";
 }
 function render(){
+  renderTimerSorteio();
   $("#visor").textContent=fmt(resta);
   const fab=$("#timer-fab");
   $("#timer-fab-txt").textContent = tick ? fmt(resta) : "Cronômetro";
@@ -1990,6 +2032,20 @@ function render(){
   $("#t-go").setAttribute("aria-label", tick ? "Pausar" : "Iniciar");
   $("#sheet").classList.toggle("rodando",!!tick);
 }
+function renderTimerSorteio(){
+  $$("[data-partilha-tempo]").forEach(el=>{ el.textContent=fmt(resta); });
+  $$("[data-partilha-acao='iniciar']").forEach(el=>{ el.textContent=tick?"Pausar":resta<total&&resta>0?"Continuar":"Iniciar"; });
+  $$("[data-partilha-minutos]").forEach(el=>{ if(document.activeElement!==el) el.value=Math.ceil(total/60); });
+}
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-partilha-acao]"); if(!btn) return;
+  const input=btn.closest(".sorteio-timer").querySelector("[data-partilha-minutos]");
+  if(!input.checkValidity()){ input.reportValidity(); return; }
+  const minutos=Number(input.value);
+  if(btn.dataset.partilhaAcao==="reiniciar"){ escolher(minutos); return; }
+  if(total!==minutos*60){ escolher(minutos); timerFim=null; }
+  iniciar();
+});
 function iniciar(){
   if(tick){ parar(); $("#status").textContent="Pausado."; return; }
   if(resta<=0) resta=total;
@@ -2580,7 +2636,7 @@ function slMostrar(i){
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
   document.querySelector('[data-sl="1"]').disabled = slI===SL.length-1;
-  rascRender(); marcadorRender(); notasRender();
+  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio();
   $("#sl-busca").hidden = slModo!=="diretrizes"; if(slModo==="diretrizes") slbMarcar();
   { const rv=rvAtivo(); if(rv) rvIr(rv, voltando ? 99 : 0); }
   slAjustar();
