@@ -1577,14 +1577,13 @@ const B = {
   t1: (depois) => ({k:"Tradição", t:"1ª Tradição", html:`<div class="citacao">${T1}</div>${depois?`<div class="nota">${depois}</div>`:""}`}),
   partilhas: () => ({k:"Partilhas", t:"Início das partilhas", html:`
     <div class="fala">
-      <p>Agora vamos dar início às partilhas, na ordem das mãos levantadas no Zoom. O tempo de partilha será de 10 minutos, podendo ser reduzido conforme necessidade.</p>
+      <p>Agora vamos dar início às partilhas, na ordem das mãos levantadas no Zoom.</p>
       <p>Para partilhar, é só levantar a mão.</p>
     </div>
     <div class="zoom-mao">
       <div><strong>No computador</strong><span>Clique em <b>Reações</b> na barra de baixo do Zoom e depois em <b>Levantar a mão</b> ✋</span></div>
       <div><strong>No celular</strong><span>Toque em <b>Mais (•••)</b> no canto de baixo e depois em <b>Levantar a mão</b> ✋</span></div>
-    </div>
-    <div class="acoes-passo"><button class="pill" data-timer="10">Iniciar 10 minutos</button><a class="pill claro" href="placas.html" target="_blank" rel="noopener">Abrir placas em nova janela</a></div><div class="nota azul">As placas aparecem sozinhas: quando faltarem 2 minutos e quando o tempo acabar.</div>`}),
+    </div>`}),
   chat: () => ({k:"Chat", t:"Informações no chat", azul:true, html:`
     <div class="fala"><p>Vamos deixar no chat as informações do Grupo Transcender para quem quiser continuar em contato.</p></div>
     <pre class="info-pre">${INFO_HTML}</pre>
@@ -1594,6 +1593,17 @@ const B = {
     <div class="marcador"><span class="ct-rot">Onde paramos</span><input type="text" class="marcador-in" data-marcador placeholder="ex: Texto Básico, p. 52, 2º parágrafo" aria-label="Onde paramos na leitura"></div>
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
     <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
+  tempo: () => ({k:"Partilhas", t:"Tempo de partilha", azul:true, html:`
+    <div class="fala"><p>O tempo de partilha é de 10 minutos e pode ser reduzido conforme a necessidade da reunião.</p></div>
+    <div class="sorteio-timer" role="group" aria-label="Tempo da partilha junto ao sorteio">
+      <div class="sorteio-tempo"><span>Tempo de partilha</span><output data-partilha-tempo role="timer" aria-label="Tempo restante da partilha">10:00</output></div>
+      <div class="sorteio-controles">
+        <label>Minutos<input data-partilha-minutos type="number" min="1" max="180" step="1" value="10" inputmode="numeric" aria-label="Minutos da partilha"></label>
+        <button type="button" class="pill" data-partilha-acao="iniciar">Iniciar</button>
+        <button type="button" class="pill claro" data-partilha-acao="reiniciar">Reiniciar</button>
+      </div>
+    </div>
+    <div class="nota azul">As placas aparecem automaticamente quando faltam 2 minutos e quando o tempo termina.</div>`}),
   principios: () => ({k:"Partilhas", t:"Retorno Espiritual", azul:true, html:`
     <p class="principio-fonte">Retiradas da literatura oficial de Narcóticos Anônimos.</p>
     <div class="presente" data-presente>
@@ -1639,14 +1649,7 @@ const B = {
         <div class="pres-tempo"><span></span></div>
       </div>
     </div>
-    <div class="sorteio-timer" role="group" aria-label="Tempo da partilha junto ao sorteio">
-      <div class="sorteio-tempo"><span>Tempo de partilha</span><output data-partilha-tempo role="timer" aria-label="Tempo restante da partilha">10:00</output></div>
-      <div class="sorteio-controles">
-        <label>Minutos<input data-partilha-minutos type="number" min="1" max="180" step="1" value="10" inputmode="numeric" aria-label="Minutos da partilha"></label>
-        <button type="button" class="pill" data-partilha-acao="iniciar">Iniciar</button>
-        <button type="button" class="pill claro" data-partilha-acao="reiniciar">Reiniciar</button>
-      </div>
-    </div>
+
 `}),
   t3: () => ({k:"Melhores momentos", t:"3ª Tradição", html:`
     <div class="citacao">${T3}</div>
@@ -1693,8 +1696,7 @@ const B = {
     <div class="fala"><p>Vamos deixar no chat as informações do Grupo Transcender para quem quiser continuar em contato.</p></div>
     <pre class="info-pre">${INFO_HTML}</pre>
     <div class="acoes-passo"><button class="pill rosa" data-copiar-info>📋 Copiar texto</button></div>
-    <div class="fala" style="margin-top:14px"><p>${volta==="leitura"?"Voltamos à leitura.":"Voltamos às partilhas."}</p></div>
-    ${volta==="leitura"?"":`<div class="acoes-passo"><button class="pill" data-timer="10">Iniciar 10 minutos</button><a class="pill claro" href="placas.html" target="_blank" rel="noopener">Abrir placas em nova janela</a></div><div class="nota azul">As placas aparecem sozinhas: quando faltarem 2 minutos e quando o tempo acabar.</div>`}`}),
+    <div class="fala" style="margin-top:14px"><p>${volta==="leitura"?"Voltamos à leitura.":"Voltamos às partilhas."}</p></div>`}),
   t12: () => ({k:"Tradição", t:"12ª Tradição", azul:true, html:`<div class="citacao">${T12}</div>`}),
   conquistas: () => ({k:"Celebração", t:"Conquistas de Tempo Limpo", azul:true, html:`
     <div class="fala">
@@ -1778,7 +1780,7 @@ const ROTEIROS = {
       {k:"Como funciona", t:"Dinâmica da Reunião", azul:true, html: din([["Literatura<br>de NA",""],["Partilhas<br>livres",""],["Melhores<br>momentos",""]],"tri")},
       B.literatura(),
       B.partilhas(),
-      B.principios(),
+      B.tempo(),
       FASE("Melhores Momentos"),
       B.t3(),
       B.t7(),
@@ -1837,6 +1839,7 @@ const ROTEIROS = {
       B.avisos(),
       B.chat(),
       B.partilhas(),
+      B.tempo(),
       B.principios(),
       B.encerramento(true),
       B.t12(),
