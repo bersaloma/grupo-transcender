@@ -2054,7 +2054,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest(".js-ata-adm") && !CONFIG.ATA_ADM_URL){ e.preventDefault(); toast("Link da ata administrativa ainda não configurado"); return; }
   if(ata && !CONFIG.ATA_URL){ e.preventDefault(); toast("Link da ata ainda não configurado"); return; }
   const tm = e.target.closest("[data-timer]");
-  if(tm){ filaAtiva=null; abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
+  if(tm){ filaAtiva=null; timerTipo=+tm.dataset.timer===3?"curto":"partilha"; abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
 });
 
 
@@ -2067,7 +2067,8 @@ let toastT;
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2200); }
 
 /* ---------- timer ---------- */
-let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0;
+let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0, timerTipo="partilha";
+const timerAvisosEmitidos=new Set();
 function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
@@ -2077,7 +2078,7 @@ function setupTimer(presets){
   if(!tick) escolher(10);
 }
 function escolher(m){
-  parar(); total=resta=m*60; avisou=false;
+  parar(); total=resta=m*60; avisou=false; timerAvisosEmitidos.clear();
   $$("#presets button").forEach(b=>b.classList.toggle("sel",+b.dataset.min===m));
   render(); $("#status").textContent="Pronto para iniciar.";
 }
@@ -2108,10 +2109,11 @@ document.addEventListener("click",e=>{
 });
 function iniciar(){
   if(tick){ parar(); $("#status").textContent="Pausado."; return; }
-  if(resta<=0) resta=total;
+  if(resta<=0){ resta=total; timerAvisosEmitidos.clear(); }
   $("#status").textContent="Partilha em andamento.";
   timerAte=Date.now()+resta*1000;
   tick=setInterval(timerPasso,250);
+  if(timerTipo==="partilha" && resta===120 && !timerAvisosEmitidos.has(120)){ timerAvisosEmitidos.add(120); abrirPlaca("2min",15000); }
   render();
 }
 function timerPasso(){
@@ -2119,7 +2121,7 @@ function timerPasso(){
   const anterior=resta;
   resta=Math.max(0,Math.ceil((timerAte-Date.now())/1000));
   if(resta===anterior) return;
-  const curto=total<=300, longo=total>=1200;
+  const curto=timerTipo==="curto" && total<=300, longo=total>=1200;
   if(resta<=0){
     parar();
     filaConcluirNoTempo();
@@ -2128,8 +2130,8 @@ function timerPasso(){
   }else{
     const avisos=curto?[[60,"1min"]]:longo?[[300,"5min"],[120,"2min"]]:[[120,"2min"]];
     // Detecta a passagem pelo marco, mesmo se o navegador atrasar os intervalos.
-    const aviso=avisos.filter(([seg])=>total>seg && anterior>seg && resta<=seg).pop();
-    if(aviso){avisou=true;abrirPlaca(aviso[1],15000);}
+    const aviso=avisos.filter(([seg])=>total>=seg && anterior>seg && resta<=seg && !timerAvisosEmitidos.has(seg)).pop();
+    if(aviso){avisou=true;timerAvisosEmitidos.add(aviso[0]);abrirPlaca(aviso[1],15000);}
   }
   render();
 }
@@ -2155,7 +2157,7 @@ $("#visor").addEventListener("click",()=>{
     let seg=null;
     if(/^\d{1,3}$/.test(v)) seg=parseInt(v,10)*60;
     else { const m=v.match(/^(\d{1,3}):(\d{1,2})$/); if(m) seg=parseInt(m[1],10)*60+Math.min(59,parseInt(m[2],10)); }
-    if(seg && seg>0){ total=resta=seg; avisou=false; $$("#presets button").forEach(b=>b.classList.toggle("sel",+b.dataset.min*60===seg)); }
+    if(seg && seg>0){ total=resta=seg; avisou=false; timerAvisosEmitidos.clear(); $$("#presets button").forEach(b=>b.classList.toggle("sel",+b.dataset.min*60===seg)); }
     render();
   };
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } if(e.key==="Escape"){ inp.value=fmt(resta); inp.blur(); } });
@@ -2167,7 +2169,7 @@ $("#sheet-bg").onclick=fecharSheet;
 $("#t-fechar").onclick=fecharSheet;
 $("#presets").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) escolher(+b.dataset.min); });
 $("#t-go").onclick=iniciar;
-$("#t-zera").onclick=()=>{ parar(); resta=total; avisou=false; render(); $("#status").textContent="Zerado."; };
+$("#t-zera").onclick=()=>{ parar(); resta=total; avisou=false; timerAvisosEmitidos.clear(); render(); $("#status").textContent="Zerado."; };
 
 /* ---------- fichas ---------- */
 $("#lista-fichas").innerHTML = FICHAS.map((f,i)=>`
@@ -3066,7 +3068,7 @@ document.addEventListener("click",e=>{
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
   if(e.target.closest("[data-fila-iniciar]")){
     if(!item.nome.trim() || item.feito) return;
-    filaRetornar=false; fecharPlaca(); filaAtiva=item.id; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
+    filaRetornar=false; fecharPlaca(); filaAtiva=item.id; timerTipo="partilha"; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
   }
   if(e.target.closest("[data-fila-remover]")){
     if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
