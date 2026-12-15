@@ -1176,6 +1176,17 @@ body.com-lateral .lat-bt{display:flex}
   .pix img{width:min(150px,45%);height:auto}
   .pix .dados strong{font-size:clamp(18px,4.5vw,24px);padding:10px}
 }
+
+/* Marca do grupo e fila de partilhas */
+.timer-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 0 18px auto}
+.fila-painel{position:absolute;z-index:15;right:24px;top:100px;bottom:86px;width:min(440px,calc(100% - 48px));overflow:auto;background:#fff;border:2px solid #CBE7F7;border-radius:24px;padding:22px;box-shadow:0 16px 50px #174A6B33;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
+.fila-painel[hidden]{display:none}
+.fila-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}.fila-cab h3{font-size:23px;margin:0}.fila-cab .pill{padding:8px 14px;min-height:44px}
+.fila-painel p{font-size:15px;line-height:1.5;margin:12px 0}.fila-duracao{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:700}.fila-duracao input{width:76px;border:2px solid #CBE7F7;border-radius:12px;padding:10px;color:inherit;font:inherit}
+.fila-lista{list-style:none;padding:0;margin:18px 0;display:grid;gap:12px}.fila-lista li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;background:#EDF7FC;border-radius:16px;padding:12px;border:2px solid transparent}.fila-lista li.em-andamento{border-color:#2184B5}.fila-num{padding-top:10px;font-weight:800}.fila-lista [data-fila-nome]{width:100%;min-width:0;box-sizing:border-box;border:1px solid #CBE7F7;border-radius:10px;background:white;padding:10px;font:inherit;font-size:16px;color:inherit}.fila-acoes{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fila-acoes .pill{font-size:13px;padding:8px 12px;min-height:44px}.fila-check{font-size:13px;display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}.fila-check input{width:20px;height:20px;accent-color:#2184B5}.fila-remover{border:0;background:transparent;color:inherit;font-size:18px;min-width:44px;min-height:44px;margin-left:auto;cursor:pointer}.fila-lista li.concluida .fila-num,.fila-lista li.concluida [data-fila-nome]{text-decoration:line-through;color:#59717F}.fila-rodape{position:sticky;bottom:-22px;background:#fff;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.fila-rodape span,.fila-resumo{font-size:14px;font-weight:700}.fila-painel .fila-dica{font-size:13px}.fila-painel button:disabled{opacity:.45;cursor:default}
+@media(max-width:700px){.timer-logo{width:86px;height:86px;margin-bottom:14px}.fila-painel{top:100px;bottom:82px;right:12px;width:calc(100% - 24px);box-sizing:border-box;padding:16px;border-radius:20px}.fila-cab h3{font-size:20px}.sl-top .sl-acoes{gap:6px}.fila-abrir{font-size:24px}}
+@media(max-height:420px) and (orientation:landscape){.timer-logo{width:60px;height:60px;margin-bottom:8px}.fila-painel{top:72px;bottom:60px}}
+
 </style>
 </head>
 <body>
@@ -1361,10 +1372,19 @@ Senha: 000000
       <button type="button" class="slb-nav" id="slb-prox" aria-label="Próximo resultado">›</button>
     </div>
     <div class="sl-acoes">
+      <button type="button" class="sl-bt fila-abrir" data-fila-abrir aria-label="Lista de partilhas" title="Lista de partilhas" aria-controls="fila-painel" aria-expanded="false">☷</button>
       <button class="sl-bt" data-sl-timer aria-label="Cronômetro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
       <button class="sl-bt" data-sl-fechar aria-label="Voltar para a página inicial" title="Página inicial">✕</button>
     </div>
   </div>
+  <aside class="fila-painel" id="fila-painel" aria-label="Lista de partilhas" hidden>
+    <div class="fila-cab"><h3>Lista de partilhas</h3><button type="button" class="pill claro" data-fila-fechar aria-label="Fechar lista de partilhas">✕</button></div>
+    <p>Adicione os nomes na ordem das mãos levantadas. Marque quem concluiu para contar no resumo.</p>
+    <label class="fila-duracao">Minutos por partilha <input type="number" data-fila-minutos min="1" max="180" value="5" inputmode="numeric"></label>
+    <ol class="fila-lista" data-fila-lista></ol>
+    <div class="fila-rodape"><button type="button" class="pill" data-fila-adicionar>+ Adicionar nome</button><span data-fila-total aria-live="polite"></span></div>
+    <p class="fila-dica">Salva neste aparelho. O fim do tempo avisa; o servidor confirma a conclusão.</p>
+  </aside>
   <div class="sl-palco" id="sl-palco"><div class="sl-card" id="sl-card"></div></div>
   <button class="sl-nav sl-prev" data-sl="-1" aria-label="Anterior">‹</button>
   <button class="sl-nav sl-next" data-sl="1" aria-label="Próximo">›</button>
@@ -1381,6 +1401,7 @@ Senha: 000000
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="sheet tela" id="sheet" role="dialog" aria-label="Cronômetro">
   <div class="tela-pill">
+    <img class="timer-logo" src="assets/logo.png" alt="Grupo Transcender de Narcóticos Anônimos">
     <div class="t-dica">Toque para editar</div>
     <div class="visor" id="visor">3:00</div>
     <div class="tela-linha">
@@ -1593,9 +1614,10 @@ const B = {
     <div class="marcador"><span class="ct-rot">Onde paramos</span><input type="text" class="marcador-in" data-marcador placeholder="ex: Texto Básico, p. 52, 2º parágrafo" aria-label="Onde paramos na leitura"></div>
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
     <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
-  tempo: () => ({k:"Partilhas", t:"Tempo de partilha", azul:true, html:`
+  tempo: () => ({k:"Partilhas", t:"Tempo e lista de partilhas", azul:true, html:`
     <div class="fala"><p>O tempo de partilha é de 10 minutos e pode ser reduzido conforme a necessidade da reunião.</p></div>
-    <div class="sorteio-timer" role="group" aria-label="Tempo da partilha junto ao sorteio">
+    <div class="acoes-passo"><button type="button" class="pill" data-fila-abrir aria-controls="fila-painel" aria-expanded="false">☷ Lista de partilhas</button><span class="fila-resumo" data-fila-total></span></div>
+    <div class="sorteio-timer" role="group" aria-label="Tempo de partilha">
       <div class="sorteio-tempo"><span>Tempo de partilha</span><output data-partilha-tempo role="timer" aria-label="Tempo restante da partilha">10:00</output></div>
       <div class="sorteio-controles">
         <label>Minutos<input data-partilha-minutos type="number" min="1" max="180" step="1" value="10" inputmode="numeric" aria-label="Minutos da partilha"></label>
@@ -2639,7 +2661,7 @@ function slMostrar(i){
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
   document.querySelector('[data-sl="1"]').disabled = slI===SL.length-1;
-  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio();
+  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio(); filaRender();
   $("#sl-busca").hidden = slModo!=="diretrizes"; if(slModo==="diretrizes") slbMarcar();
   { const rv=rvAtivo(); if(rv) rvIr(rv, voltando ? 99 : 0); }
   slAjustar();
@@ -2714,7 +2736,7 @@ document.addEventListener("click",e=>{
   if(irDentro){ slRetomar={roteiro:atual, i:slI}; $("#slides").hidden=true; document.body.style.overflow=""; }
 }, true);
 document.addEventListener("keydown",e=>{
-  if($("#slides").hidden || !$("#placa").hidden) return;
+  if($("#slides").hidden || !$("#placa").hidden || e.target.closest("#fila-painel") || e.target.closest("[data-fila-abrir]")) return;
   if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"") || (document.activeElement&&document.activeElement.isContentEditable)) return;
   if(["ArrowRight","PageDown"," ","ArrowDown"].includes(e.key)){ e.preventDefault(); if(!rvPasso(1) && e.key!=="ArrowDown") slMostrar(slI+1); }
   else if(["ArrowLeft","PageUp","ArrowUp"].includes(e.key)){ e.preventDefault(); if(!rvPasso(-1) && e.key!=="ArrowUp") slMostrar(slI-1); }
@@ -2727,7 +2749,7 @@ addEventListener("orientationchange",()=>{ if(!$("#slides").hidden) setTimeout(s
   el.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
   el.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
     // trocar de slide só pelas setas; o deslize vertical serve apenas para passar Tradições e Conceitos
-    if(Math.abs(dy)>40 && Math.abs(dy)>Math.abs(dx)*1.2) rvPasso(dy<0?1:-1);
+    if(!e.target.closest("#fila-painel") && Math.abs(dy)>40 && Math.abs(dy)>Math.abs(dx)*1.2) rvPasso(dy<0?1:-1);
     x0=null; },{passive:true});
 })();
 
@@ -2882,9 +2904,9 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#convite-mod
 /* ---------- rascunho da ata (contadores dos cards) ---------- */
 const RASC_KEY="ata-rascunho";
 function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function rascNovo(){ return {data:hojeISO(),visitantes:0,ingressos:0,participantes:0,partilhas:0,conquistas:[]}; }
-function rascLer(){ let r=null; try{ r=JSON.parse(localStorage.getItem(RASC_KEY)||"null"); }catch(e){} if(!r || r.data!==hojeISO()) r=rascNovo(); return r; }
-function rascSalvar(r){ try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(e){} rascRender(); if(!$("#slides").hidden) slAjustar(); }
+function rascNovo(){ return {data:hojeISO(),visitantes:0,ingressos:0,participantes:0,partilhas:0,conquistas:[],fila:[],filaMinutos:5}; }
+function rascLer(){ let r=null; try{ r=JSON.parse(localStorage.getItem(RASC_KEY)||"null"); }catch(e){} if(!r || (r.data!==hojeISO() && !(r.filaAtualizada && Date.now()-r.filaAtualizada<8*60*60*1000))) r=rascNovo(); return r; }
+function rascSalvar(r){ try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(e){} rascRender(); filaRender(); if(!$("#slides").hidden) slAjustar(); }
 const plural=(n,um,varios)=>n+" "+(n===1?um:varios);
 function rascTexto(r){
   const [a,m,d]=r.data.split("-");
@@ -2916,6 +2938,84 @@ document.addEventListener("input",e=>{
   const r=rascLer(); r.resumoEditado=e.target.innerText.trim(); try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(x){}
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.classList && e.target.classList.contains("conq-in")){ e.preventDefault(); conqAdicionar(e.target.closest(".conq-ata")); } });
+/* Lista compartilhada entre os momentos do roteiro; dados ficam só no aparelho. */
+let filaAtiva=null;
+function filaItens(r){ if(!Array.isArray(r.fila)) r.fila=[]; return r.fila; }
+function filaGravar(r){ r.filaAtualizada=Date.now(); delete r.resumoEditado; rascSalvar(r); }
+function filaAdicionar(){
+  const r=rascLer(); filaItens(r).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),nome:"",feito:false}); filaGravar(r);
+  const campos=document.querySelectorAll("#fila-painel [data-fila-nome]"); campos[campos.length-1]?.focus();
+}
+function filaAbrir(){
+  const r=rascLer(); if(!filaItens(r).length){ for(let i=0;i<3;i++) r.fila.push({id:Date.now().toString(36)+"-"+i,nome:"",feito:false}); filaGravar(r); }
+  $("#fila-painel").hidden=false; filaRender();
+  document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.setAttribute("aria-expanded","true"));
+}
+function filaFechar(){ $("#fila-painel").hidden=true; document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.setAttribute("aria-expanded","false")); }
+function filaRender(){
+  const r=rascLer(), itens=filaItens(r), box=$("#fila-painel"), lista=box.querySelector("[data-fila-lista]");
+  // Reuse rows during typing so the cursor and selection are never lost.
+  const ids=itens.map(x=>x.id).join(",");
+  if(lista.dataset.ids!==ids){
+    lista.replaceChildren();
+    itens.forEach((item,i)=>{
+      const li=document.createElement("li"); li.dataset.filaId=item.id;
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar>Iniciar</button><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
+      li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
+      lista.appendChild(li);
+    }); lista.dataset.ids=ids;
+  }
+  itens.forEach(item=>{
+    const li=Array.from(lista.children).find(el=>el.dataset.filaId===item.id); if(!li) return;
+    const input=li.querySelector("[data-fila-nome]"); if(document.activeElement!==input) input.value=item.nome;
+    li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
+    li.querySelector("[data-fila-feito]").checked=item.feito;
+    li.querySelector("[data-fila-feito]").disabled=!item.nome.trim();
+    li.querySelector("[data-fila-iniciar]").disabled=!item.nome.trim() || item.feito || filaAtiva===item.id;
+    li.querySelector("[data-fila-iniciar]").textContent=filaAtiva===item.id && !item.feito ? "Em partilha" : "Iniciar";
+  });
+  const min=box.querySelector("[data-fila-minutos]"); if(document.activeElement!==min) min.value=r.filaMinutos||5;
+  document.querySelectorAll("[data-fila-total]").forEach(el=>el.textContent=plural(r.partilhas||0,"partilha concluída","partilhas concluídas"));
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-fila-abrir]")){ filaAbrir(); return; }
+  if(e.target.closest("[data-fila-fechar]")){ filaFechar(); return; }
+  if(e.target.closest("[data-sl-fechar]")){ filaFechar(); return; }
+  if(e.target.closest("[data-fila-adicionar]")){ filaAdicionar(); return; }
+  const li=e.target.closest("[data-fila-id]"); if(!li) return;
+  const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
+  if(e.target.closest("[data-fila-iniciar]")){
+    const minutos=$("#fila-painel [data-fila-minutos]"); if(!minutos.checkValidity()){minutos.reportValidity();return;}
+    if(!item.nome.trim() || item.feito) return;
+    filaAtiva=item.id; escolher(Number(minutos.value)); timerFim=null; iniciar(); filaRender(); return;
+  }
+  if(e.target.closest("[data-fila-remover]")){
+    if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
+    if(filaAtiva===item.id){filaAtiva=null;parar();}
+    r.fila=r.fila.filter(x=>x.id!==item.id); filaGravar(r);
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.matches("[data-fila-minutos]")){
+    if(!e.target.checkValidity()) return;
+    const r=rascLer(); r.filaMinutos=Number(e.target.value); filaGravar(r); return;
+  }
+  if(!e.target.matches("[data-fila-nome]")) return;
+  const r=rascLer(), item=filaItens(r).find(x=>x.id===e.target.closest("[data-fila-id]").dataset.filaId); if(!item) return;
+  item.nome=e.target.value; if(!item.nome.trim() && item.feito){item.feito=false;r.partilhas=Math.max(0,(r.partilhas||0)-1);} filaGravar(r);
+});
+document.addEventListener("change",e=>{
+  if(!e.target.matches("[data-fila-feito]")) return;
+  const r=rascLer(), item=filaItens(r).find(x=>x.id===e.target.closest("[data-fila-id]").dataset.filaId); if(!item || !item.nome.trim()) return;
+  const feito=e.target.checked; if(feito===item.feito) return;
+  item.feito=feito; r.partilhas=Math.max(0,(r.partilhas||0)+(feito?1:-1));
+  if(feito && filaAtiva===item.id){filaAtiva=null;parar();} filaGravar(r);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && !$("#fila-painel").hidden){ filaFechar(); return; }
+  if(e.key==="Enter" && e.target.matches("[data-fila-nome]")){e.preventDefault();filaAdicionar();}
+});
 /* anotações livres (GT de Eventos): ficam salvas no aparelho */
 function notasRender(){ document.querySelectorAll("[data-notas]").forEach(el=>{ if(document.activeElement===el) return; let v=""; try{ v=localStorage.getItem(el.dataset.notas)||""; }catch(e){} el.value=v; }); }
 document.addEventListener("input",e=>{ if(e.target.matches && e.target.matches("[data-notas]")){ try{ localStorage.setItem(e.target.dataset.notas,e.target.value); }catch(x){} } });
