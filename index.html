@@ -1207,6 +1207,7 @@ body.com-lateral .lat-bt{display:flex}
 .iniciar-partilhas{width:100%;justify-content:center}
 @media(max-height:420px) and (orientation:landscape){.sheet.tela .visor{font-size:clamp(80px,26vh,140px)!important}.sheet.tela .t-dica{margin-bottom:12px;font-size:20px}.sheet.tela .tela-linha{margin-top:14px!important}}
 
+.fila-lista li.fila-proxima{border-color:#2184B5}.fila-proxima .fila-num{color:#1678A8}.fila-proxima [data-fila-iniciar]{box-shadow:0 0 0 2px #8CD3EF}
 </style>
 </head>
 <body>
@@ -2026,7 +2027,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest(".js-ata-adm") && !CONFIG.ATA_ADM_URL){ e.preventDefault(); toast("Link da ata administrativa ainda não configurado"); return; }
   if(ata && !CONFIG.ATA_URL){ e.preventDefault(); toast("Link da ata ainda não configurado"); return; }
   const tm = e.target.closest("[data-timer]");
-  if(tm){ abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
+  if(tm){ filaAtiva=null; abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
 });
 
 
@@ -2039,7 +2040,7 @@ let toastT;
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2200); }
 
 /* ---------- timer ---------- */
-let total=180, resta=180, tick=null, avisou=false, timerFim=null;
+let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0;
 function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
@@ -2082,18 +2083,31 @@ function iniciar(){
   if(tick){ parar(); $("#status").textContent="Pausado."; return; }
   if(resta<=0) resta=total;
   $("#status").textContent="Partilha em andamento.";
-  tick=setInterval(()=>{
-    resta--;
-    const curto = total<=300;                                         // perguntas e respostas (3 min): avisa com 1 minuto
-    const longo = total>=1200;                                        // temática (30 min): avisa com 5 e com 2 minutos
-    const avisos = curto ? [[60,"1min"]] : longo ? [[300,"5min"],[120,"2min"]] : [[120,"2min"]];
-    for(const [seg,placa] of avisos){ if(total>seg && resta===seg){ avisou=true; abrirPlaca(placa,15000); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} } }
-    if(resta<=0){ parar(); resta=0; abrirPlaca(timerFim || (curto?"fim-curto":"fim"),15000); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} }
-    render();
-  },1000);
+  timerAte=Date.now()+resta*1000;
+  tick=setInterval(timerPasso,250);
   render();
 }
-function parar(){ clearInterval(tick); tick=null; render(); }
+function timerPasso(){
+  if(!tick) return;
+  const anterior=resta;
+  resta=Math.max(0,Math.ceil((timerAte-Date.now())/1000));
+  if(resta===anterior) return;
+  const curto=total<=300, longo=total>=1200;
+  if(resta<=0){
+    parar();
+    filaConcluirNoTempo();
+    abrirPlaca(timerFim || (curto?"fim-curto":"fim"),15000);
+    try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+  }else{
+    const avisos=curto?[[60,"1min"]]:longo?[[300,"5min"],[120,"2min"]]:[[120,"2min"]];
+    // Detecta a passagem pelo marco, mesmo se o navegador atrasar os intervalos.
+    const aviso=avisos.filter(([seg])=>total>seg && anterior>seg && resta<=seg).pop();
+    if(aviso){avisou=true;abrirPlaca(aviso[1],15000);}
+  }
+  render();
+}
+function parar(){ clearInterval(tick); tick=null; timerAte=0; render(); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && tick) timerPasso(); });
 function mostrar(t,s,ico,fim){
   // usa a mesma placa dos botões "Faltam 2 minutos" e "Seu tempo acabou"
   abrirPlaca(fim ? "fim" : "2min",15000);
@@ -2822,6 +2836,7 @@ function fecharPlaca(){
   clearTimeout(placaAuto); placaAuto=null;
   if($("#placa").hidden) return;
   $("#placa").hidden=true;
+  filaVoltarAposTempo();
   if(placaTelaCheia){ placaTelaCheia=false; f11IgnorarAte=Date.now()+1500; try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){} }
 }
 document.addEventListener("click",e=>{
@@ -2951,7 +2966,28 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.classList && e.target.classList.contains("conq-in")){ e.preventDefault(); conqAdicionar(e.target.closest(".conq-ata")); } });
 /* Lista compartilhada entre os momentos do roteiro; dados ficam só no aparelho. */
-let filaAtiva=null;
+let filaAtiva=null, filaRetornar=false;
+function filaConcluirNoTempo(){
+  if(!filaAtiva) return;
+  const r=rascLer(), item=filaItens(r).find(x=>x.id===filaAtiva);
+  filaAtiva=null;
+  if(!item || item.feito) return;
+  item.feito=true;
+  r.partilhas=(r.partilhas||0)+1;
+  filaRetornar=true;
+  filaGravar(r);
+}
+function filaVoltarAposTempo(){
+  if(!filaRetornar) return;
+  filaRetornar=false;
+  fecharSheet();
+  if(!$("#slides").hidden && slModo==="roteiro"){
+    const i=SL.findIndex(el=>el.querySelector("[data-fila-inline]"));
+    if(i>=0) slMostrar(i);
+  }
+  const proxima=$("#fila-painel .fila-proxima [data-fila-iniciar]");
+  if(proxima && !$("#fila-painel").hidden) proxima.focus({preventScroll:true});
+}
 function filaItens(r){ if(!Array.isArray(r.fila)) r.fila=[]; return r.fila; }
 function filaGravar(r){ r.filaAtualizada=Date.now(); delete r.resumoEditado; rascSalvar(r); }
 function filaAdicionar(){
@@ -2979,9 +3015,12 @@ function filaRender(){
       lista.appendChild(li);
     }); lista.dataset.ids=ids;
   }
+  const proxima=itens.find(item=>!item.feito && item.nome.trim());
   itens.forEach(item=>{
     const li=Array.from(lista.children).find(el=>el.dataset.filaId===item.id); if(!li) return;
     const input=li.querySelector("[data-fila-nome]"); if(document.activeElement!==input) input.value=item.nome;
+    li.classList.toggle("fila-proxima",!filaAtiva && proxima===item);
+    li.querySelector("[data-fila-iniciar]").setAttribute("aria-label","Iniciar partilha de "+(item.nome.trim()||"nome não preenchido"));
     li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
     li.querySelector("[data-fila-feito]").checked=item.feito;
     li.querySelector("[data-fila-feito]").disabled=!item.nome.trim();
@@ -2998,7 +3037,7 @@ document.addEventListener("click",e=>{
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
   if(e.target.closest("[data-fila-iniciar]")){
     if(!item.nome.trim() || item.feito) return;
-    filaAtiva=item.id; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
+    filaRetornar=false; fecharPlaca(); filaAtiva=item.id; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
   }
   if(e.target.closest("[data-fila-remover]")){
     if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
