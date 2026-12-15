@@ -1278,6 +1278,29 @@ body.com-lateral .lat-bt{display:flex}
 
 .ficha-modal .fm-x{z-index:2}
 .sheet.tela #t-fechar{z-index:3}
+
+.conq-miniaturas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:12px 0}
+.conq-miniaturas button{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;background:#fff;border:2px solid transparent;border-radius:12px;padding:7px 3px;color:var(--indigo);font:600 12px Inter,system-ui,sans-serif;min-width:0}
+.conq-miniaturas img{height:76px;width:100%;object-fit:contain}
+.conq-miniaturas [aria-pressed="true"]{border-color:#2184B5;background:#E5F5FE}
+.conq-miniaturas button:disabled{cursor:default}
+.conq-botoes button[hidden]{display:none!important}
+.ficha-modal.conq-exibindo .fm-card{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:16px;width:min(94vw,1250px);max-width:1250px;align-items:center}
+.ficha-modal.conq-exibindo .fm-card img{grid-column:1;grid-row:1 / 5;height:min(80vh,800px);width:100%;object-fit:contain;margin:0}
+.ficha-modal.conq-exibindo .fm-sub{grid-column:2;grid-row:1;align-self:end;margin:0}
+.ficha-modal.conq-exibindo h3{grid-column:2;grid-row:2;margin:0}
+.ficha-modal.conq-exibindo .fm-txt{display:none}
+.ficha-modal.conq-exibindo .fm-conq-controles{grid-column:2;grid-row:3;margin:0}
+@media(max-width:700px) and (orientation:portrait){
+.conq-miniaturas{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.conq-miniaturas img{height:60px}.conq-miniaturas button{font-size:11px;padding:5px 2px}
+.ficha-modal.conq-exibindo .fm-card{display:flex;flex-direction:column;gap:8px;width:100%;max-width:600px}
+.ficha-modal.conq-exibindo .fm-card img{height:min(54dvh,550px);width:100%}
+.ficha-modal.conq-exibindo h3{display:none}.ficha-modal.conq-exibindo .fm-sub{align-self:center;font-size:24px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.ficha-modal.conq-exibindo .fm-card img{height:80dvh}.ficha-modal.conq-exibindo .fm-card{gap:8px}.ficha-modal.conq-exibindo .fm-conq-controles{grid-column:2;grid-row:3}.conq-miniaturas img{height:50px}
+}
+
 </style>
 </head>
 <body>
@@ -1804,15 +1827,14 @@ const B = {
   t12: () => ({k:"Tradição", t:"12ª Tradição", azul:true, html:`<div class="citacao">${T12}</div>`}),
   conquistas: () => ({k:"Celebração", t:"Conquistas de Tempo Limpo", azul:true, html:`
     <div class="fala">
-      <p>Agora é o momento da troca de fichas. Alguém vai trocar de ficha hoje? Pode abrir o áudio, se apresentar, dizer seu tempo limpo e quem vai entregar sua ficha.</p>
+      <p>Quem celebra tempo limpo hoje? Pode dizer seu nome, seu tempo limpo e quem fará a entrega.</p>
     </div>
-    <div class="conq-escolha"><label>Ficha da conquista<select data-conq-ficha aria-label="Escolher ficha da conquista"><option value="">Escolha a ficha</option>${FICHAS.map((f,i)=>`<option value="${i}">${f.t} · ${f.d}</option>`).join("")}</select></label><button type="button" class="pill claro" data-conq-exibir disabled>Exibir ficha</button></div>
-    <div class="conq-ata"><span class="ct-rot">Tempo</span><input type="text" class="conq-in" placeholder="ex: 30 dias" aria-label="Tempo limpo da conquista"><button type="button" class="ct-add" data-conq-add>Adicionar</button><div class="conq-chips" data-conq-chips></div></div>
-    <p class="conq-orientacao">Primeiro, partilha quem entrega a ficha. Depois, quem celebra seu tempo limpo. Ao final, comemoramos juntos.</p>
+    <div class="conq-miniaturas" aria-label="Escolha a ficha">${FICHAS.map((f,i)=>`<button type="button" data-conq-selecionar="${i}" aria-pressed="false" aria-label="Selecionar ${f.t}"><img src="assets/${f.img}.png" alt=""><span>${f.t}</span></button>`).join("")}</div>
     <div class="conq-fluxo" aria-label="Partilhas da conquista">
       <section class="conq-etapa" data-conq-etapa="0"><div><h4>1. Partilha de entrega</h4><p>Quem entrega a ficha · 3 minutos</p><span data-conq-status>Pronta para iniciar</span></div><div class="conq-botoes"><button type="button" class="pill" data-conq-iniciar="0" aria-label="Iniciar partilha de entrega de 3 minutos">▶ Iniciar</button><button type="button" class="pill claro" data-conq-tempo-abrir hidden>Abrir tempo</button><button type="button" class="pill claro" data-conq-encerrar hidden>Encerrar</button></div></section>
       <section class="conq-etapa" data-conq-etapa="1"><div><h4>2. Partilha da conquista</h4><p>Quem celebra o tempo limpo · 3 minutos</p><span data-conq-status>Aguarda a entrega</span></div><div class="conq-botoes"><button type="button" class="pill" data-conq-iniciar="1" aria-label="Iniciar partilha da conquista de 3 minutos" disabled>▶ Iniciar</button><button type="button" class="pill claro" data-conq-tempo-abrir hidden>Abrir tempo</button><button type="button" class="pill claro" data-conq-encerrar hidden>Encerrar</button></div></section>
-    </div>`}),
+    </div>
+    <div class="contadores"><div class="contador" data-cont="numeroConquistas"><span class="ct-rot">Nº de conquistas</span><button type="button" class="ct-bt" data-ct="-1" aria-label="Diminuir número de conquistas">−</button><b class="ct-v" data-ct-v>0</b><button type="button" class="ct-bt" data-ct="1" aria-label="Aumentar número de conquistas">+</button></div></div>`}),
   evite: () => ({k:"Para lembrar", t:"Evite e Procure", html:`
     <div class="ep">
       <div class="ep-card ep-evite"><h4>Evite</h4><ul>${EVITE.map(x=>`<li>${x}</li>`).join("")}</ul></div>
@@ -2197,7 +2219,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden && tick) 
 /* A ficha e a tela do tempo são duas visualizações da mesma contagem. */
 function renderConquistas(){
   const ativa=conqFluxo.etapa!==null, temFicha=conqFluxo.ficha!==null;
-  document.querySelectorAll("[data-conq-ficha]").forEach(el=>{el.value=temFicha?String(conqFluxo.ficha):"";el.disabled=ativa;});
+  document.querySelectorAll("[data-conq-selecionar]").forEach(el=>{el.setAttribute("aria-pressed",String(Number(el.dataset.conqSelecionar)===conqFluxo.ficha));el.disabled=ativa;});
   document.querySelectorAll("[data-conq-exibir]").forEach(el=>el.disabled=!temFicha);
   document.querySelectorAll("[data-conq-etapa]").forEach(card=>{
     const i=Number(card.dataset.conqEtapa), feita=conqFluxo.feitas[i], emCurso=conqFluxo.etapa===i;
@@ -2206,9 +2228,10 @@ function renderConquistas(){
     card.querySelector("[data-conq-status]").textContent=feita?"✓ Concluída":emCurso?(tick?"Em partilha":"Pausada"):!temFicha?"Escolha a ficha":pronta?"Pronta para iniciar":"Aguarda a entrega";
     const botao=card.querySelector("[data-conq-iniciar]");
     botao.disabled=!temFicha || (!emCurso && ativa) || (i===1 && !conqFluxo.feitas[0]);
-    botao.textContent=emCurso?(tick?"Ⅱ Pausar":"▶ Continuar"):feita?"↻ Repetir":"▶ Iniciar";
-    card.querySelector("[data-conq-tempo-abrir]").hidden=!emCurso;
-    card.querySelector("[data-conq-encerrar]").hidden=!emCurso;
+    botao.textContent=emCurso?"Ver partilha":"▶ Iniciar";
+    botao.hidden=feita;
+    card.querySelector("[data-conq-tempo-abrir]").hidden=true;
+    card.querySelector("[data-conq-encerrar]").hidden=true;
   });
   const titulo=conqFluxo.etapa===0?"Partilha de entrega":conqFluxo.etapa===1?"Partilha da conquista":"";
   $("#timer-momento").hidden=!ativa;$("#timer-momento").textContent=titulo;
@@ -2237,6 +2260,11 @@ document.addEventListener("change",e=>{
   renderConquistas();
 });
 document.addEventListener("click",e=>{
+  const escolha=e.target.closest("[data-conq-selecionar]");
+  if(escolha){
+    if(conqFluxo.etapa!==null) return;
+    conqFluxo.ficha=Number(escolha.dataset.conqSelecionar);conqFluxo.feitas=[false,false];renderConquistas();return;
+  }
   if(e.target.closest("[data-conq-exibir]")){
     if(conqFluxo.ficha!==null) abrirFicha(conqFluxo.ficha,true);
     return;
@@ -2256,11 +2284,11 @@ document.addEventListener("click",e=>{
   const botao=e.target.closest("[data-conq-iniciar]");if(!botao) return;
   const i=Number(botao.dataset.conqIniciar);
   if(botao.disabled || conqFluxo.ficha===null || (i!==0 && i!==1)) return;
-  if(conqFluxo.etapa===i){iniciar();return;}
+  if(conqFluxo.etapa===i){abrirFicha(conqFluxo.ficha,true);return;}
   conqFluxo.retornar=false;filaRetornar=false;filaAtiva=null;fecharPlaca();
   if(i===0) conqFluxo.feitas=[false,false];else conqFluxo.feitas[1]=false;
   conqFluxo.etapa=i;conqFluxo.pagina=!$("#slides").hidden && SL[slI]?.querySelector("[data-conq-etapa]")?slI:null;
-  timerTipo="partilha";escolher(3);timerFim=null;abrirSheet();iniciar();abrirFicha(conqFluxo.ficha,true);renderConquistas();
+  timerTipo="partilha";escolher(3);timerFim=null;fecharSheet();iniciar();abrirFicha(conqFluxo.ficha,true);renderConquistas();
 });
 
 function mostrar(t,s,ico,fim){
@@ -2551,7 +2579,7 @@ function abrirFicha(i, conquista=false){
   m.dataset.conquista=String(conquista);m.classList.toggle("conq-exibindo",conquista);
   m.hidden=false; document.body.style.overflow="hidden";renderConquistas();
 }
-function fecharFicha(){ $("#ficha-modal").hidden=true; document.body.style.overflow=$("#slides").hidden?"":"hidden"; }
+function fecharFicha(){ const m=$("#ficha-modal");m.hidden=true;if(m.dataset.conquista==="true") fecharSheet(); document.body.style.overflow=$("#slides").hidden?"":"hidden"; }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-ficha-branca]")){ abrirFicha("branca"); return; }
   const c=e.target.closest("[data-ficha]"); if(c){ abrirFicha(+c.dataset.ficha); return; }
@@ -3092,13 +3120,14 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#convite-mod
 const RASC_KEY="ata-rascunho";
 function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function rascNovo(){ return {data:hojeISO(),visitantes:0,ingressos:0,participantes:0,partilhas:0,conquistas:[],fila:[],filaMinutos:5}; }
-function rascLer(){ let r=null; try{ r=JSON.parse(localStorage.getItem(RASC_KEY)||"null"); }catch(e){} if(!r || (r.data!==hojeISO() && !(r.filaAtualizada && Date.now()-r.filaAtualizada<8*60*60*1000))) r=rascNovo(); return r; }
+function rascLer(){ let r=null; try{ r=JSON.parse(localStorage.getItem(RASC_KEY)||"null"); }catch(e){} if(!r || (r.data!==hojeISO() && !(r.filaAtualizada && Date.now()-r.filaAtualizada<8*60*60*1000))) r=rascNovo(); if(r.numeroConquistas==null) r.numeroConquistas=r.conquistas.length; return r; }
 function rascSalvar(r){ try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(e){} rascRender(); filaRender(); if(!$("#slides").hidden) slAjustar(); }
 const plural=(n,um,varios)=>n+" "+(n===1?um:varios);
 function rascTexto(r){
   const [a,m,d]=r.data.split("-");
   let t=`Reunião de ${d}/${m}: ${plural(r.participantes,"participante","participantes")}, ${plural(r.visitantes,"visitante","visitantes")}, ${plural(r.ingressos,"ingresso","ingressos")} e ${plural(r.partilhas,"partilha","partilhas")}.`;
-  t+= r.conquistas.length ? ` Conquistas de tempo limpo: ${r.conquistas.join(", ")}.` : " Sem conquistas de tempo limpo.";
+  const n=r.numeroConquistas??r.conquistas.length;
+  t+=n?` ${plural(n,"conquista de tempo limpo","conquistas de tempo limpo")}.`:" Sem conquistas de tempo limpo.";
   return t;
 }
 function rascRender(){
