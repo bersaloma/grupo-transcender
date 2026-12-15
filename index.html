@@ -2144,7 +2144,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 /* ---------- timer ---------- */
 let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0, timerTipo="partilha";
 const timerAvisosEmitidos=new Set();
-const conqFluxo={etapa:null,pagina:null,retornar:false,feitas:[false,false],ficha:null};
+const conqFluxo={etapa:null,pagina:null,retornar:false,feitas:[false,false],ficha:null,contabilizada:false};
 function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
@@ -2243,7 +2243,14 @@ function renderConquistas(){
 }
 function conqConcluirNoTempo(){
   if(conqFluxo.etapa===null) return;
-  conqFluxo.feitas[conqFluxo.etapa]=true;conqFluxo.etapa=null;conqFluxo.retornar=true;renderConquistas();
+  const conquista=conqFluxo.etapa===1;
+  conqFluxo.feitas[conqFluxo.etapa]=true;conqFluxo.etapa=null;conqFluxo.retornar=true;
+  if(conquista && !conqFluxo.contabilizada){
+    conqFluxo.contabilizada=true;
+    const r=rascLer();r.numeroConquistas=Number(r.numeroConquistas||0)+1;
+    delete r.resumoEditado;rascSalvar(r);
+  }
+  renderConquistas();
 }
 function conqVoltarAposTempo(){
   if(!conqFluxo.retornar) return;
@@ -2256,14 +2263,14 @@ document.addEventListener("change",e=>{
   if(!e.target.matches("[data-conq-ficha]")) return;
   const v=e.target.value, i=v===""?null:Number(v);
   if(conqFluxo.etapa!==null || (i!==null && !FICHAS[i])){renderConquistas();return;}
-  if(i!==conqFluxo.ficha){conqFluxo.ficha=i;conqFluxo.feitas=[false,false];}
+  if(i!==conqFluxo.ficha){conqFluxo.ficha=i;conqFluxo.feitas=[false,false];conqFluxo.contabilizada=false;}
   renderConquistas();
 });
 document.addEventListener("click",e=>{
   const escolha=e.target.closest("[data-conq-selecionar]");
   if(escolha){
     if(conqFluxo.etapa!==null) return;
-    conqFluxo.ficha=Number(escolha.dataset.conqSelecionar);conqFluxo.feitas=[false,false];renderConquistas();return;
+    conqFluxo.ficha=Number(escolha.dataset.conqSelecionar);conqFluxo.feitas=[false,false];conqFluxo.contabilizada=false;renderConquistas();return;
   }
   if(e.target.closest("[data-conq-exibir]")){
     if(conqFluxo.ficha!==null) abrirFicha(conqFluxo.ficha,true);
@@ -2286,7 +2293,7 @@ document.addEventListener("click",e=>{
   if(botao.disabled || conqFluxo.ficha===null || (i!==0 && i!==1)) return;
   if(conqFluxo.etapa===i){abrirFicha(conqFluxo.ficha,true);return;}
   conqFluxo.retornar=false;filaRetornar=false;filaAtiva=null;fecharPlaca();
-  if(i===0) conqFluxo.feitas=[false,false];else conqFluxo.feitas[1]=false;
+  if(i===0){conqFluxo.feitas=[false,false];conqFluxo.contabilizada=false;}else conqFluxo.feitas[1]=false;
   conqFluxo.etapa=i;conqFluxo.pagina=!$("#slides").hidden && SL[slI]?.querySelector("[data-conq-etapa]")?slI:null;
   timerTipo="partilha";escolher(3);timerFim=null;fecharSheet();iniciar();abrirFicha(conqFluxo.ficha,true);renderConquistas();
 });
