@@ -1903,6 +1903,7 @@ const B = {
 const revela = (lista,rotulo,cls="") => `<div class="revela ${cls}" data-revela data-k="0">${lista.map((x,i)=>`<div class="rv-item${i===0?" on":""}"><span class="rv-n">${rotulo(i)}</span><p>${x}</p></div>`).join("")}
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver a próxima</span></div></div>`;
 const AVISOS = [
+  {img:"gteventos-19-12-2026.svg", copiar:"gteventos"},
   {img:"diversitona.jpg", copiar:"diversitona"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}" data-copiar="${a.copiar||""}">
@@ -3158,32 +3159,26 @@ document.addEventListener("click",e=>{
 
 /* textos completos dos avisos, para colar no chat do Zoom */
 const AVISO_TXT = {
-  gteventos: `*✨🔹 GT DE EVENTOS*✨🔹
-*DO GRUPO TRANSCENDER*
-*CONVIDA PARA:*
+  gteventos: `🦋 REUNIÃO DO GT DE EVENTOS
+Grupo Transcender de Narcóticos Anônimos
 
-*🎊🔹🎉 DIVERSITONA*
-*1ª Maratona da Diversidade em Unidade 2027*
+Vamos construir juntos a Diversitona 2027 — 1ª Maratona da Diversidade em Unidade!
 
-Sábado, dia 05/12, teremos a próxima reunião do GT de Eventos do Grupo Transcender de NA, para planejarmos juntos nossas atividades de fim de ano, incluindo nosso Natal e Ano-Novo. ✨
-
-Toda ajuda é bem-vinda 🩷 seja trazendo ideias, ajudando na organização ou participando da construção.
-
-Agradecemos a todas as pessoas que vêm apoiando, servindo e ajudando a fortalecer o nosso grupo. 🩵🩷
-
-📅 Sábado, 05/12
-⏰ 14h-16h
+📅 Sábado, 19/12/2026
+⏰ Às 14h
 💻 Via Zoom
+
+Toda ajuda é bem-vinda: ideias, organização e serviço para celebrarmos as festas de fim de ano em recuperação.
 
 🔗 Acesse a reunião:
 https://us06web.zoom.us/j/5794524106?pwd=xtNLP99ivk73X7vHeTVq8bTfo6an3T.1
-
-🔗Link do grupo no WhatsApp: https://chat.whatsapp.com/Lnqqgzw3g508QM2gUl19FO?s=cl&p=i&iam=2
-
-🆔 ID da reunião: 579 452 4106
+🆔 ID: 579 452 4106
 🔐 Senha: 000000
 
-🦋 Esperamos vocês! Juntos fazemos mais.`,
+💬 Grupo do evento:
+https://chat.whatsapp.com/Lnqqgzw3g508QM2gUl19FO?s=cl&p=i&iam=2
+
+Esperamos vocês!`,
   diversitona: `🎉 DIVERSITONA 2027
 1ª Maratona da Diversidade em Unidade
 Vamos celebrar as festas de fim de ano juntos, fortalecendo a diversidade, a unidade e a recuperação em Narcóticos Anônimos? 💙
