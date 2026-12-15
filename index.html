@@ -1838,6 +1838,7 @@ const ROTEIROS = {
       B.literatura(),
       B.partilhas(),
       B.tempo(),
+      B.principios(),
       FASE("Melhores Momentos"),
       B.t3(),
       B.t7(),
@@ -1846,6 +1847,7 @@ const ROTEIROS = {
       B.avisos(),
       B.meditacao(),
       B.retorno("partilhas"),
+      B.tempo(),
       B.principios(),
       B.encerramento(true),
       B.t12(),
@@ -2997,7 +2999,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.classList && e.target.classList.contains("conq-in")){ e.preventDefault(); conqAdicionar(e.target.closest(".conq-ata")); } });
 /* Lista compartilhada entre os momentos do roteiro; dados ficam só no aparelho. */
-let filaAtiva=null, filaRetornar=false;
+let filaAtiva=null, filaRetornar=false, filaPagina=null;
 function filaConcluirNoTempo(){
   if(!filaAtiva) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===filaAtiva);
@@ -3013,7 +3015,8 @@ function filaVoltarAposTempo(){
   filaRetornar=false;
   fecharSheet();
   if(!$("#slides").hidden && slModo==="roteiro"){
-    const i=SL.findIndex(el=>el.querySelector("[data-fila-inline]"));
+    const atualTemLista=SL[slI]?.querySelector("[data-fila-inline]");
+    const i=atualTemLista?slI:SL[filaPagina]?.querySelector("[data-fila-inline]")?filaPagina:SL.findIndex(el=>el.querySelector("[data-fila-inline]"));
     if(i>=0) slMostrar(i);
   }
   const proxima=$("#fila-painel .fila-proxima [data-fila-iniciar]");
@@ -3068,7 +3071,9 @@ document.addEventListener("click",e=>{
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
   if(e.target.closest("[data-fila-iniciar]")){
     if(!item.nome.trim() || item.feito) return;
-    filaRetornar=false; fecharPlaca(); filaAtiva=item.id; timerTipo="partilha"; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
+    filaRetornar=false; fecharPlaca();
+    filaPagina=!$("#slides").hidden && SL[slI]?.querySelector("[data-fila-inline]")?slI:null;
+    filaAtiva=item.id; timerTipo="partilha"; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
   }
   if(e.target.closest("[data-fila-remover]")){
     if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
