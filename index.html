@@ -1392,14 +1392,12 @@ Senha: 000000
       <button type="button" class="slb-nav" id="slb-prox" aria-label="Próximo resultado">›</button>
     </div>
     <div class="sl-acoes">
-      <button type="button" class="sl-bt fila-abrir" data-fila-abrir aria-label="Lista de partilhas" title="Lista de partilhas" aria-controls="fila-painel" aria-expanded="false">☷</button>
       <button class="sl-bt" data-sl-timer aria-label="Cronômetro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
       <button class="sl-bt" data-sl-fechar aria-label="Voltar para a página inicial" title="Página inicial">✕</button>
     </div>
   </div>
   <aside class="fila-painel" id="fila-painel" aria-label="Lista de partilhas" hidden>
-    <div class="fila-cab"><h3>Lista de partilhas</h3><button type="button" class="pill claro" data-fila-fechar aria-label="Fechar lista de partilhas">✕</button></div>
-    <p>Adicione os nomes na ordem das mãos levantadas. Marque quem concluiu para contar no resumo.</p>
+    <p>Adicione os nomes na ordem de mãos levantadas. Clique em iniciar para começar a contar o tempo da partilha.</p>
     <ol class="fila-lista" data-fila-lista></ol>
     <div class="fila-rodape"><button type="button" class="pill" data-fila-adicionar>+ Adicionar nome</button><span data-fila-total aria-live="polite"></span></div>
     <p class="fila-dica">Salva neste aparelho. O fim do tempo avisa; o servidor confirma a conclusão.</p>
@@ -1632,7 +1630,7 @@ const B = {
     <div class="marcador"><span class="ct-rot">Onde paramos</span><input type="text" class="marcador-in" data-marcador placeholder="ex: Texto Básico, p. 52, 2º parágrafo" aria-label="Onde paramos na leitura"></div>
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
     <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
-  tempo: () => ({k:"Partilhas", t:"Partilhas", azul:true, html:`
+  tempo: () => ({k:"Partilhas", t:"Lista de partilhas", azul:true, html:`
     <div data-fila-inline></div>
     <div class="acoes-passo"><a class="pill iniciar-partilhas" href="placas.html" target="_blank" rel="noopener">Abrir placas de tempo</a></div>`}),
   principios: () => ({k:"Partilhas", t:"Retorno Espiritual", azul:true, html:`
@@ -2658,6 +2656,7 @@ function slMostrar(i){
   slSalvarPos();
   const card=$("#sl-card");
   const fila=$("#fila-painel"); if(card.contains(fila)) $("#slides").appendChild(fila);
+  fila.hidden=true;
   fila.classList.remove("fila-inline");
   card.innerHTML="";
   let clone=SL[slI].cloneNode(true); clone.removeAttribute("id");
@@ -2960,6 +2959,7 @@ function filaAdicionar(){
   const campos=document.querySelectorAll("#fila-painel [data-fila-nome]"); campos[campos.length-1]?.focus();
 }
 function filaAbrir(){
+  if(!$("#fila-painel").closest("[data-fila-inline]")) return;
   const r=rascLer(); if(!filaItens(r).length){ for(let i=0;i<3;i++) r.fila.push({id:Date.now().toString(36)+"-"+i,nome:"",feito:false}); filaGravar(r); }
   $("#fila-painel").hidden=false; filaRender();
   document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.setAttribute("aria-expanded","true"));
@@ -2973,7 +2973,7 @@ function filaRender(){
     lista.replaceChildren();
     itens.forEach((item,i)=>{
       const li=document.createElement("li"); li.dataset.filaId=item.id;
-      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar>Iniciar</button><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
       li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
       li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
       lista.appendChild(li);
@@ -2985,6 +2985,7 @@ function filaRender(){
     li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
     li.querySelector("[data-fila-feito]").checked=item.feito;
     li.querySelector("[data-fila-feito]").disabled=!item.nome.trim();
+    li.querySelector("[data-fila-iniciar]").disabled=!item.nome.trim() || item.feito;
   });
   document.querySelectorAll("[data-fila-total]").forEach(el=>el.textContent=plural(r.partilhas||0,"partilha concluída","partilhas concluídas"));
 }
@@ -2995,6 +2996,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-fila-adicionar]")){ filaAdicionar(); return; }
   const li=e.target.closest("[data-fila-id]"); if(!li) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
+  if(e.target.closest("[data-fila-iniciar]")){
+    if(!item.nome.trim() || item.feito) return;
+    filaAtiva=item.id; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
+  }
   if(e.target.closest("[data-fila-remover]")){
     if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
     if(filaAtiva===item.id){filaAtiva=null;parar();}
