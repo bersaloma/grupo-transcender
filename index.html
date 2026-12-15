@@ -1208,6 +1208,33 @@ body.com-lateral .lat-bt{display:flex}
 @media(max-height:420px) and (orientation:landscape){.sheet.tela .visor{font-size:clamp(80px,26vh,140px)!important}.sheet.tela .t-dica{margin-bottom:12px;font-size:20px}.sheet.tela .tela-linha{margin-top:14px!important}}
 
 .fila-lista li.fila-proxima{border-color:#2184B5}.fila-proxima .fila-num{color:#1678A8}.fila-proxima [data-fila-iniciar]{box-shadow:0 0 0 2px #8CD3EF}
+
+/* Lista compacta: uma pessoa por linha, com o tempo ao lado. */
+.sl-card .passo.sl-fila{padding:18px 24px!important}
+.sl-fila .sl-conteudo{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+.sl-fila .passo-head{flex:none;margin:0!important;gap:10px}.sl-fila .passo-head h3{font-size:clamp(23px,2.5vw,32px);margin:0}.sl-fila .num{width:32px;height:32px;font-size:15px;flex:none}
+.sl-fila [data-fila-inline]{flex:1;min-height:0}
+.sl-fila .fila-painel.fila-inline{height:100%;display:flex;flex-direction:column;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
+.sl-fila .fila-painel p{flex:none;font-size:14px;line-height:1.4;margin:0 0 8px}
+.sl-fila .fila-inline .fila-lista{flex:1;min-height:0;max-height:none;display:block;margin:0;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;border:1px solid #CBE7F7;background:#fff;scrollbar-gutter:stable}
+.sl-fila .fila-inline .fila-lista li{box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) 76px 32px 32px;align-items:center;gap:6px;height:36px;padding:0 8px;margin:0;border:1px solid transparent;border-bottom-color:#DCECF4;border-radius:0;background:#fff}
+.sl-fila .fila-lista li:nth-child(even){background:#F0F8FC}
+.sl-fila .fila-lista li.fila-proxima,.sl-fila .fila-lista li.em-andamento{background:#DFF2FC;border-color:#2184B5}
+.sl-fila .fila-num{padding:0;font-size:14px;text-align:center}
+.sl-fila .fila-lista [data-fila-nome]{height:32px;border:0;border-radius:6px;background:transparent;font-size:16px;padding:3px 6px}
+.sl-fila .fila-lista [data-fila-nome]:focus{background:#fff;outline:2px solid #2184B5}
+.sl-fila .fila-acoes{display:contents}
+.sl-fila .fila-acoes .pill{display:flex;justify-content:center;align-items:center;box-sizing:border-box;min-height:28px;height:28px;width:100%;padding:0 4px;font-size:12px;white-space:nowrap;border-width:1px;box-shadow:none}
+.sl-fila .fila-check{height:32px;min-height:32px;width:32px;justify-content:center;gap:0}
+.sl-fila .fila-check span{display:none}.sl-fila .fila-check input{width:20px;height:20px;margin:0}
+.sl-fila .fila-remover{min-width:32px;min-height:32px;width:32px;height:32px;padding:0;margin:0;font-size:16px}
+.sl-fila .fila-inline .fila-rodape{flex:none;flex-wrap:nowrap;justify-content:space-between;gap:8px;background:transparent;padding:8px 0 0}
+.sl-fila .fila-rodape .pill{font-size:13px;padding:7px 12px;white-space:nowrap}
+.sl-fila .fila-rodape [data-fila-total]{font-size:12px;text-align:right}
+.sl-fila .acoes-passo{flex:none;margin:0!important}.sl-fila .iniciar-partilhas{box-sizing:border-box;min-height:36px;padding:8px 14px;font-size:14px}
+@media(max-width:700px){.sl-card .passo.sl-fila{padding:14px 12px!important}.sl-fila .fila-inline .fila-lista li{height:40px;grid-template-columns:18px minmax(0,1fr) 62px 28px 28px;gap:3px;padding:0 4px}.sl-fila .fila-lista [data-fila-nome]{height:36px;padding:2px}.sl-fila .fila-acoes .pill{height:34px;min-height:34px;font-size:11px}.sl-fila .fila-check,.sl-fila .fila-remover{width:28px;min-width:28px;height:36px;min-height:36px}.sl-fila .fila-painel p{font-size:12px}.sl-fila .fila-rodape .pill{padding:6px 8px;font-size:12px}.sl-fila .fila-rodape [data-fila-total]{font-size:11px}}
+@media(max-height:450px) and (orientation:landscape){.sl-card .passo.sl-fila{padding:8px 12px!important}.sl-fila .passo-head h3{font-size:22px}.sl-fila .fila-painel p{font-size:12px}.sl-fila .fila-rodape{padding-top:4px!important}}
+
 </style>
 </head>
 <body>
@@ -2683,6 +2710,7 @@ function slMostrar(i){
   while(clone.firstChild) cont.appendChild(clone.firstChild);
   clone.appendChild(cont); card.appendChild(clone);
   const filaLugar=card.querySelector("[data-fila-inline]");
+  clone.classList.toggle("sl-fila",!!filaLugar);
   if(filaLugar){ filaLugar.appendChild(fila); fila.classList.add("fila-inline"); filaAbrir(); }
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
@@ -2727,6 +2755,7 @@ function slAjustar(){
   const H=palco.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   card.style.width=W+"px"; card.style.height=H+"px";
   const cont=passo.querySelector(".sl-conteudo"); if(!cont) return;
+  if(passo.classList.contains("sl-fila")){ cont.style.zoom=1; passo.style.overflowY="hidden"; passo.style.justifyContent="flex-start"; return; }
   const emPe = innerHeight>innerWidth && innerWidth<=700;
   const padrao = emPe ? 1 : Math.max(0.8, Math.min(1.9, H/430, W/720));   // mesmo tamanho de texto em todos os slides
   const minimo = emPe ? 0.8 : 0.45;
@@ -2996,7 +3025,7 @@ function filaAdicionar(){
 }
 function filaAbrir(){
   if(!$("#fila-painel").closest("[data-fila-inline]")) return;
-  const r=rascLer(); if(!filaItens(r).length){ for(let i=0;i<3;i++) r.fila.push({id:Date.now().toString(36)+"-"+i,nome:"",feito:false}); filaGravar(r); }
+  const r=rascLer(); if(!r.filaCompacta){ filaItens(r); while(r.fila.length<15) r.fila.push({id:Date.now().toString(36)+"-"+r.fila.length,nome:"",feito:false}); r.filaCompacta=true; filaGravar(r); }
   $("#fila-painel").hidden=false; filaRender();
   document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.setAttribute("aria-expanded","true"));
 }
@@ -3009,7 +3038,7 @@ function filaRender(){
     lista.replaceChildren();
     itens.forEach((item,i)=>{
       const li=document.createElement("li"); li.dataset.filaId=item.id;
-      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar>Iniciar</button><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar title="Iniciar 10 minutos">▶ 10:00</button><label class="fila-check" title="Marcar como concluída"><input type="checkbox" data-fila-feito aria-label="Partilha concluída"><span>Concluída</span></label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
       li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
       li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
       lista.appendChild(li);
