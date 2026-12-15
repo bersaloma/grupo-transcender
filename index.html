@@ -1301,6 +1301,21 @@ body.com-lateral .lat-bt{display:flex}
 .ficha-modal.conq-exibindo .fm-card img{height:80dvh}.ficha-modal.conq-exibindo .fm-card{gap:8px}.ficha-modal.conq-exibindo .fm-conq-controles{grid-column:2;grid-row:3}.conq-miniaturas img{height:50px}
 }
 
+
+.celebracao{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at center,#fff 5%,#FCE6F0 65%,#DDF3FE);text-align:center;overflow:hidden}
+.celebracao[hidden]{display:none}.celebracao header,.celebracao footer{position:relative;z-index:2}
+.celebracao h2{font:400 clamp(26px,4vw,48px)/1.15 "DM Serif Display",Georgia,serif;color:var(--titulo);margin:0 44px}
+.celebracao header p{font:800 clamp(20px,3vw,30px) Inter,system-ui,sans-serif;color:var(--rosa-forte);margin:8px 0 0}
+.celebracao-ficha{min-height:0;position:relative;z-index:1}
+.celebracao-ficha img{height:100%;width:100%;max-width:900px;object-fit:contain;filter:drop-shadow(0 16px 28px #174A6B33)}
+.celebracao footer p{font:600 16px/1.4 Inter,system-ui,sans-serif;color:var(--indigo);margin:4px 0 10px}
+.celebracao-x{position:absolute;right:16px;top:16px;z-index:4;border:0;border-radius:50%;width:44px;height:44px;background:white;color:var(--indigo);font-size:22px;cursor:pointer}
+.celebracao-emojis{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.celebracao-emojis span{position:absolute;left:var(--x);top:-80px;font-size:clamp(28px,4vw,56px);animation:celebrar-cair 4s var(--d) 2 both;opacity:0}
+@keyframes celebrar-cair{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(115vh) rotate(calc(var(--r)*160deg));opacity:0}}
+@media(max-width:700px){.celebracao{padding:18px 12px}.celebracao h2{margin:0 40px;font-size:28px}.celebracao footer p{font-size:14px}}
+@media(max-height:450px) and (orientation:landscape){.celebracao{padding:12px}.celebracao h2{font-size:25px}.celebracao header p{font-size:18px;margin-top:3px}.celebracao footer p{display:none}.celebracao footer .pill{padding:8px 18px}}
+@media(prefers-reduced-motion:reduce){.celebracao-emojis span{animation:none;opacity:.8;top:var(--x)}}
 </style>
 </head>
 <body>
@@ -1543,6 +1558,14 @@ Senha: 000000
     <p class="fm-txt" id="fm-txt"></p>
     <div class="fm-conq-controles" id="fm-conq-controles" hidden><div class="fm-conq-tempo"><span data-conq-momento></span><output data-conq-restante role="timer" aria-label="Tempo restante da partilha">03:00</output></div><div class="fm-conq-botoes"><button type="button" class="pill" data-conq-pausar>Pausar</button><button type="button" class="pill claro" data-conq-tempo-abrir>Abrir tempo</button><button type="button" class="pill claro" data-conq-encerrar>Encerrar partilha</button></div></div>
   </div>
+</div>
+
+<div class="celebracao" id="celebracao" role="dialog" aria-modal="true" aria-labelledby="celebracao-titulo" hidden>
+  <div class="celebracao-emojis" aria-hidden="true"><span style="--x:7%;--d:0s;--r:-1">🎉</span><span style="--x:44%;--d:0.23s;--r:1">🎊</span><span style="--x:81%;--d:0.46s;--r:-1">👏</span><span style="--x:18%;--d:0.6900000000000001s;--r:1">✨</span><span style="--x:55%;--d:0.92s;--r:-1">🥳</span><span style="--x:92%;--d:1.1500000000000001s;--r:1">🎈</span><span style="--x:29%;--d:1.3800000000000001s;--r:-1">🎉</span><span style="--x:66%;--d:1.61s;--r:1">🎊</span><span style="--x:3%;--d:0s;--r:-1">👏</span><span style="--x:40%;--d:0.23s;--r:1">✨</span><span style="--x:77%;--d:0.46s;--r:-1">🥳</span><span style="--x:14%;--d:0.6900000000000001s;--r:1">🎈</span><span style="--x:51%;--d:0.92s;--r:-1">🎉</span><span style="--x:88%;--d:1.1500000000000001s;--r:1">🎊</span><span style="--x:25%;--d:1.3800000000000001s;--r:-1">👏</span><span style="--x:62%;--d:1.61s;--r:1">✨</span><span style="--x:99%;--d:0s;--r:-1">🥳</span><span style="--x:36%;--d:0.23s;--r:1">🎈</span><span style="--x:73%;--d:0.46s;--r:-1">🎉</span><span style="--x:10%;--d:0.6900000000000001s;--r:1">🎊</span><span style="--x:47%;--d:0.92s;--r:-1">👏</span><span style="--x:84%;--d:1.1500000000000001s;--r:1">✨</span><span style="--x:21%;--d:1.3800000000000001s;--r:-1">🥳</span><span style="--x:58%;--d:1.61s;--r:1">🎈</span></div>
+  <button type="button" class="celebracao-x" data-celebracao-fechar aria-label="Fechar celebração">✕</button>
+  <header><h2 id="celebracao-titulo">Celebramos sua conquista!</h2><p id="celebracao-tempo"></p></header>
+  <div class="celebracao-ficha"><img id="celebracao-img" alt=""></div>
+  <footer><p>Um dia de cada vez. Comemoramos juntos!</p><button type="button" class="pill" id="celebracao-voltar" data-celebracao-fechar>Voltar à reunião</button></footer>
 </div>
 <div class="q-modal" id="q-modal" hidden>
   <form class="q-card" id="q-form">
@@ -2144,7 +2167,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 /* ---------- timer ---------- */
 let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0, timerTipo="partilha";
 const timerAvisosEmitidos=new Set();
-const conqFluxo={etapa:null,pagina:null,retornar:false,feitas:[false,false],ficha:null,contabilizada:false};
+const conqFluxo={etapa:null,pagina:null,retornar:false,feitas:[false,false],ficha:null,contabilizada:false,celebrar:false};
 function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
@@ -2203,7 +2226,8 @@ function timerPasso(){
     parar();
     filaConcluirNoTempo();
     conqConcluirNoTempo();
-    abrirPlaca(timerFim || (curto?"fim-curto":"fim"),15000);
+    if(conqFluxo.celebrar) conqVoltarAposTempo();
+    else abrirPlaca(timerFim || (curto?"fim-curto":"fim"),15000);
     try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
   }else{
     const avisos=curto?[[60,"1min"]]:longo?[[300,"5min"],[120,"2min"]]:[[120,"2min"]];
@@ -2244,6 +2268,7 @@ function renderConquistas(){
 function conqConcluirNoTempo(){
   if(conqFluxo.etapa===null) return;
   const conquista=conqFluxo.etapa===1;
+  conqFluxo.celebrar=conquista;
   conqFluxo.feitas[conqFluxo.etapa]=true;conqFluxo.etapa=null;conqFluxo.retornar=true;
   if(conquista && !conqFluxo.contabilizada){
     conqFluxo.contabilizada=true;
@@ -2252,8 +2277,26 @@ function conqConcluirNoTempo(){
   }
   renderConquistas();
 }
+
+function abrirCelebracao(){
+  const f=FICHAS[conqFluxo.ficha];if(!f) return;
+  clearTimeout(placaAuto);placaAuto=null;$("#placa").hidden=true;
+  fecharFicha();fecharSheet();
+  $("#celebracao-img").src="assets/"+f.img+".png";$("#celebracao-img").alt=f.d;
+  $("#celebracao-tempo").textContent=f.t;
+  $("#celebracao").hidden=false;
+  $("#celebracao-voltar").focus({preventScroll:true});
+}
+function fecharCelebracao(){
+  if($("#celebracao").hidden) return;
+  $("#celebracao").hidden=true;conqFluxo.celebrar=false;conqVoltarAposTempo();
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-celebracao-fechar]")) fecharCelebracao();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("#celebracao").hidden){e.preventDefault();fecharCelebracao();}});
+
 function conqVoltarAposTempo(){
   if(!conqFluxo.retornar) return;
+  if(conqFluxo.celebrar){abrirCelebracao();return;}
   conqFluxo.retornar=false;fecharFicha();fecharSheet();
   if(!$("#slides").hidden && slModo==="roteiro" && conqFluxo.pagina!==null && SL[conqFluxo.pagina]?.querySelector("[data-conq-etapa]")) slMostrar(conqFluxo.pagina);
   renderConquistas();
