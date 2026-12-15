@@ -1235,6 +1235,8 @@ body.com-lateral .lat-bt{display:flex}
 @media(max-width:700px){.sl-card .passo.sl-fila{padding:14px 12px!important}.sl-fila .fila-inline .fila-lista li{height:40px;grid-template-columns:18px minmax(0,1fr) 38px 28px 28px;gap:3px;padding:0 4px}.sl-fila .fila-lista [data-fila-nome]{height:36px;padding:2px}.sl-fila .fila-acoes .pill{height:34px;min-height:34px;font-size:11px}.sl-fila .fila-check,.sl-fila .fila-remover{width:28px;min-width:28px;height:36px;min-height:36px}.sl-fila .fila-painel p{font-size:12px}.sl-fila .fila-rodape .pill{padding:6px 8px;font-size:12px}.sl-fila .fila-rodape [data-fila-total]{font-size:11px}}
 @media(max-height:450px) and (orientation:landscape){.sl-card .passo.sl-fila{padding:8px 12px!important}.sl-fila .passo-head h3{font-size:22px}.sl-fila .fila-painel p{font-size:12px}.sl-fila .fila-rodape{padding-top:4px!important}}
 
+.slot[data-slot]{position:relative;cursor:pointer;padding-right:25px}.slot-edit{position:absolute;right:7px;top:9px;color:var(--titulo);display:inline-flex}.cab-roteiro .quadro-dica{grid-column:1 / -1;justify-self:stretch;font-size:15px;line-height:1.5;max-width:100%;padding:10px 0 0;margin-top:8px}.cab-roteiro .quadro-dica strong{font-weight:700}
+.q-card{box-sizing:border-box;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}.q-card>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -1399,6 +1401,7 @@ Senha: 000000
     <div class="logo" role="presentation"></div>
     <h2>Quadro de Servidores</h2>
     <p>Grupo Transcender de Narcóticos Anônimos</p>
+    <p class="quadro-dica"><strong>Toque em um encargo para atualizar.</strong><br>Após a eletiva, registre aqui a decisão do grupo.</p>
   </div>
   <div class="q-status" id="q-status" hidden><span class="q-spin"></span>Atualizando com a planilha…</div>
   <div class="passos" id="lista-servidores"></div>
@@ -1650,19 +1653,19 @@ const B = {
       <div><strong>No celular</strong><span>Toque em <b>Mais (•••)</b> no canto de baixo e depois em <b>Levantar a mão</b> ✋</span></div>
     </div>`}),
   chat: () => ({k:"Chat", t:"Informações no chat", azul:true, html:`
-    <div class="fala"><p>Vamos deixar no chat as informações do Grupo Transcender para quem quiser continuar em contato.</p></div>
+    <div class="fala"><p>Compartilhamos no chat as informações do nosso grupo para seguirmos em contato.</p></div>
     <pre class="info-pre">${INFO_HTML}</pre>
     <div class="acoes-passo"><button class="pill rosa" data-copiar-info>📋 Copiar texto</button></div>`}),
   estudoTrecho: () => ({k:"Estudo", t:"Estudo da literatura", azul:true, html:`
     <div class="fala"><p>Vamos continuar o estudo de onde paramos. Uma pessoa lê um trecho e, em seguida, abrimos para partilhas de 3 minutos sobre o que foi lido. Depois, lemos o próximo trecho e abrimos de novo para as partilhas.</p></div>
     <div class="marcador"><span class="ct-rot">Onde paramos</span><input type="text" class="marcador-in" data-marcador placeholder="ex: Texto Básico, p. 52, 2º parágrafo" aria-label="Onde paramos na leitura"></div>
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
-    <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
+    <div class="nota azul">Nas partilhas de estudo, sinalizamos quando falta 1 minuto e quando o tempo se encerra. As placas aparecem automaticamente.</div>`}),
   tempo: () => ({k:"Partilhas", t:"Lista de partilhas", azul:true, html:`
     <div data-fila-inline></div>
     <div class="acoes-passo"><a class="pill iniciar-partilhas" href="placas.html" target="_blank" rel="noopener">Abrir placas de tempo</a></div>`}),
   principios: () => ({k:"Partilhas", t:"Retorno Espiritual", azul:true, html:`
-    <p class="principio-fonte">Retiradas da literatura oficial de Narcóticos Anônimos.</p>
+    <p class="principio-fonte">Mensagens da literatura de Narcóticos Anônimos para nossa reflexão.</p>
     <div class="presente" data-presente>
       <button class="pres-caixa" data-sortear aria-label="Abrir o presente e sortear uma mensagem">
         <svg viewBox="0 0 240 230" aria-hidden="true">
@@ -1714,7 +1717,7 @@ const B = {
       <p>Existe alguém aqui que ainda não é membro de NA e acredita ter problemas com drogas?</p>
       <p>Se você se identificou, pode abrir o áudio e se apresentar. Você é a pessoa mais importante desta reunião, e este momento é para te receber.</p>
     </div>
-    <div class="nota azul">Havendo ingresso, leia o IP nº 22, Bem-vindo a Narcóticos Anônimos, e entregue a ficha branca. Deixe o link no chat.</div>
+    <div class="nota azul">Quando recebemos uma nova pessoa na irmandade, costumamos ler o IP nº 22, oferecer a ficha branca e compartilhar a literatura no chat.</div>
     <div class="acoes-passo"><a class="pill claro" href="livro.html?f=ip22.pdf&t=IP%2022" target="_blank" rel="noopener">📄 Leitura do IP 22</a><button class="pill claro" data-ficha-branca>🤍 Ficha branca</button></div>
     <div class="contadores"><div class="contador" data-cont="ingressos"><span class="ct-rot">Ingressos</span><button type="button" class="ct-bt" data-ct="-1" aria-label="Diminuir">−</button><b class="ct-v" data-ct-v>0</b><button type="button" class="ct-bt" data-ct="1" aria-label="Aumentar">+</button></div></div>`}),
   t7: () => ({k:"Tradição", t:"7ª Tradição", azul:true, html:`
@@ -1739,7 +1742,7 @@ const B = {
         </ul>
         <div class="acoes-passo"><button class="pill claro" data-ir="servidores">👥 Quadro de servidores</button></div>
         <div class="fala" style="margin-top:14px"><p>Alguém gostaria de se indicar para servir?</p></div>
-        <div class="nota azul">Em caso de eletiva, abriremos para perguntas. Em seguida, levaremos a pessoa autoindicada para a sala de espera e iniciaremos a votação. Após a decisão coletiva, receberemos a pessoa autoindicada de volta com respeito e amorosidade.</div>`}),
+        <div class="nota azul">Nas nossas eletivas, abrimos espaço para perguntas à pessoa que se indica. Durante a votação, ela aguarda na sala de espera. Depois, compartilhamos a decisão do grupo e a recebemos de volta com respeito e amorosidade.<br><br>Depois da decisão, atualizamos juntos o quadro de servidores.</div>`}),
   avisos: () => ({t:"Avisos e recados à irmandade", html: avisosRevela(AVISOS)}),
   leitura: (titulo, frase, link, botao, op={}) => ({t:titulo, azul:true, html:`
     <div class="fala"><p>${op.fala || `Vamos fazer agora a leitura ${frase}.`}</p></div>
@@ -1750,7 +1753,7 @@ const B = {
     <div class="contadores"><div class="contador" data-cont="participantes"><span class="ct-rot">Participantes</span><button type="button" class="ct-bt" data-ct="-1" aria-label="Diminuir">−</button><b class="ct-v" data-ct-v>0</b><button type="button" class="ct-bt" data-ct="1" aria-label="Aumentar">+</button></div></div>`; return c; },
   soPorHoje: () => B.leitura("Leitura do Só por Hoje","do Só por Hoje","MEDITACAO_URL","Só por Hoje"),
   retorno: (volta) => ({t:volta==="leitura"?"Retorno à leitura":"Retorno às partilhas", azul:true, html:`
-    <div class="fala"><p>Vamos deixar no chat as informações do Grupo Transcender para quem quiser continuar em contato.</p></div>
+    <div class="fala"><p>Compartilhamos no chat as informações do nosso grupo para seguirmos em contato.</p></div>
     <pre class="info-pre">${INFO_HTML}</pre>
     <div class="acoes-passo"><button class="pill rosa" data-copiar-info>📋 Copiar texto</button></div>
     <div class="fala" style="margin-top:14px"><p>${volta==="leitura"?"Voltamos à leitura.":"Voltamos às partilhas."}</p></div>`}),
@@ -1761,7 +1764,7 @@ const B = {
     </div>
     <div class="acoes-passo"><button class="pill rosa" data-ir="fichas">Abrir fichas de tempo limpo</button></div>
     <div class="conq-ata"><span class="ct-rot">Tempo</span><input type="text" class="conq-in" placeholder="ex: 30 dias" aria-label="Tempo limpo da conquista"><button type="button" class="ct-add" data-conq-add>Adicionar</button><div class="conq-chips" data-conq-chips></div></div>
-    <div class="nota azul">Em caso de conquista de tempo limpo, quem entrega a ficha partilha primeiro, por 3 minutos. Depois, a ficha é apresentada e a palavra é direcionada para a pessoa que está comemorando o tempo limpo, também por 3 minutos. Ao final da partilha, comemoramos juntos.</div>`}),
+    <div class="nota azul">Nas nossas comemorações, quem entrega a ficha partilha primeiro, por 3 minutos. Em seguida, apresenta a ficha à pessoa que celebra seu tempo limpo, que também dispõe de 3 minutos para partilhar. Ao final, comemoramos juntos.</div>`}),
   evite: () => ({k:"Para lembrar", t:"Evite e Procure", html:`
     <div class="ep">
       <div class="ep-card ep-evite"><h4>Evite</h4><ul>${EVITE.map(x=>`<li>${x}</li>`).join("")}</ul></div>
@@ -1880,14 +1883,14 @@ const ROTEIROS = {
       B.meditacao(true),
       {k:"Temática", t:"Início da Temática", html:`<div class="fala"><p>Vamos iniciar nossa temática. Gostaríamos de agradecer sua presença por ter aceito nosso convite. A partilha será de 30 minutos. Boa partilha!</p></div>
         <div class="acoes-passo"><button class="pill" data-timer="30">Iniciar 30 minutos</button><a class="pill claro" href="placas.html?seq=5min,2min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
-        <div class="nota azul">As placas aparecem sozinhas: quando faltarem 5 minutos, quando faltarem 2 minutos e quando o tempo acabar.</div>`},
+        <div class="nota azul">Durante a temática, sinalizamos quando faltam 5 minutos, quando faltam 2 minutos e ao término da partilha. As placas aparecem automaticamente.</div>`},
       {k:"Temática", t:"Perguntas e respostas", html:`<div class="fala"><p>Agora é o momento de perguntas e respostas.</p></div>
         <div class="avisos qa">
           <div class="aviso"><p><strong>Pergunta</strong> · 3 minutos</p><div class="acoes-passo" style="margin-top:0"><button class="pill" data-timer="3">Iniciar 3 minutos</button></div></div>
           <div class="aviso"><p><strong>Resposta</strong> · 3 minutos</p><div class="acoes-passo" style="margin-top:0"><button class="pill" data-timer="3">Iniciar 3 minutos</button></div></div>
         </div>
         <div class="acoes-passo"><a class="pill claro" href="placas.html?seq=1min,fimc" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
-        <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>
+        <div class="nota azul">Dispomos de 3 minutos para cada pergunta e cada resposta. As placas sinalizam automaticamente quando falta 1 minuto e quando o tempo se encerra.</div>
         <div class="contadores"><div class="contador" data-cont="participantes"><span class="ct-rot">Participantes</span><button type="button" class="ct-bt" data-ct="-1" aria-label="Diminuir">−</button><b class="ct-v" data-ct-v>0</b><button type="button" class="ct-bt" data-ct="1" aria-label="Aumentar">+</button></div></div>`},
       {k:"Temática", t:"Momento de agradecimento", azul:true, html:`<div class="fala"><p>O grupo agradece pela oportunidade de construirmos juntos a nossa recuperação. Nada se compara à energia de um grupo de pessoas buscando e alcançando o mesmo propósito.</p><p>Vamos abrir os áudios e agradecer pela partilha!</p></div>`},
       FASE("2º tempo · Melhores Momentos"),
@@ -2326,9 +2329,10 @@ function hojeNome(){ return DIAS_ORDEM[(new Date().getDay()+6)%7]; }
 function vencido(fim){ const m=(fim||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if(!m) return false; return new Date(+m[3],+m[2]-1,+m[1]) < new Date(new Date().toDateString()); }
 function slot(grupo,enc,nome,fim,rot){
   const vazio=!nome;
-  return `<button class="slot ${vazio?"vago":""} ${vencido(fim)?"venc":""}" data-slot data-g="${grupo}" data-e="${enc}" data-n="${nome||""}" data-f="${fim||""}">
+  return `<button title="Toque para atualizar" class="slot ${vazio?"vago":""} ${vencido(fim)?"venc":""}" data-slot data-g="${grupo}" data-e="${enc}" data-n="${nome||""}" data-f="${fim||""}">
     ${rot?`<span class="slot-rot">${rot}</span>`:""}
     <span class="slot-nome">${vazio?"Vago":nome}</span>
+    <span class="slot-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/></svg></span>
     ${fim?`<span class="slot-fim">${vencido(fim)?"termo vencido":"até "+fim}</span>`:""}
   </button>`;
 }
