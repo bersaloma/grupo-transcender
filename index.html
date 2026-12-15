@@ -1237,6 +1237,22 @@ body.com-lateral .lat-bt{display:flex}
 
 .slot[data-slot]{position:relative;cursor:pointer;padding-right:25px}.slot-edit{position:absolute;right:7px;top:9px;color:var(--titulo);display:inline-flex}.cab-roteiro .quadro-dica{grid-column:1 / -1;justify-self:stretch;font-size:15px;line-height:1.5;max-width:100%;padding:10px 0 0;margin-top:8px}.cab-roteiro .quadro-dica strong{font-weight:700}
 .q-card{box-sizing:border-box;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}.q-card>*{flex-shrink:0}
+
+.conq-orientacao{font-size:16px;line-height:1.45;margin:12px 0;color:var(--indigo)}
+.conq-fluxo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.conq-etapa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:2px solid #CBE7F7;border-radius:16px;background:#fff;min-width:0}
+.conq-etapa h4{font-family:"DM Serif Display",Georgia,serif;font-size:21px;font-weight:400;color:var(--titulo);line-height:1.15;margin:0 0 5px}
+.conq-etapa p{font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.4;margin:0;color:var(--indigo)}
+.conq-etapa [data-conq-status]{display:block;margin-top:7px;font:700 12px/1.3 Inter,system-ui,sans-serif;color:var(--indigo)}
+.conq-etapa .pill{flex:none;white-space:nowrap;font-size:13px;padding:9px 12px}
+.conq-etapa .pill:disabled{opacity:.45;cursor:default}
+.conq-etapa.conq-pronta{border-color:#2184B5;background:#F1FAFF}
+.conq-etapa.conq-concluida{background:#EAF5EF;border-color:#A3CDB5}
+.conq-etapa.conq-ativa{border-color:#D14F8A;background:#FFF5FA}
+.sheet.tela .timer-momento{color:#eee;text-align:center;font:600 clamp(16px,3vw,24px)/1.3 Inter,system-ui,sans-serif;margin-bottom:12px}
+.timer-momento[hidden]{display:none}
+@media(max-width:700px){.conq-fluxo{grid-template-columns:1fr;gap:8px}.conq-etapa{padding:11px;gap:8px}.conq-etapa h4{font-size:20px}.conq-orientacao{font-size:15px;margin:10px 0}}
+
 </style>
 </head>
 <body>
@@ -1450,6 +1466,7 @@ Senha: 000000
 <div class="sheet tela" id="sheet" role="dialog" aria-label="Cronômetro">
 <button class="ic" id="t-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="tela-pill">
+    <div class="timer-momento" id="timer-momento" hidden></div>
     <div class="t-dica">Boa partilha!</div>
     <div class="visor" id="visor">3:00</div>
     <div class="tela-linha">
@@ -1764,7 +1781,11 @@ const B = {
     </div>
     <div class="acoes-passo"><button class="pill rosa" data-ir="fichas">Abrir fichas de tempo limpo</button></div>
     <div class="conq-ata"><span class="ct-rot">Tempo</span><input type="text" class="conq-in" placeholder="ex: 30 dias" aria-label="Tempo limpo da conquista"><button type="button" class="ct-add" data-conq-add>Adicionar</button><div class="conq-chips" data-conq-chips></div></div>
-    <div class="nota azul">Nas nossas comemorações, quem entrega a ficha partilha primeiro, por 3 minutos. Em seguida, apresenta a ficha à pessoa que celebra seu tempo limpo, que também dispõe de 3 minutos para partilhar. Ao final, comemoramos juntos.</div>`}),
+    <p class="conq-orientacao">Primeiro, partilha quem entrega a ficha. Depois, quem celebra seu tempo limpo. Ao final, comemoramos juntos.</p>
+    <div class="conq-fluxo" aria-label="Partilhas da conquista">
+      <section class="conq-etapa" data-conq-etapa="0"><div><h4>1. Partilha de entrega</h4><p>Quem entrega a ficha · 3 minutos</p><span data-conq-status>Pronta para iniciar</span></div><button type="button" class="pill" data-conq-iniciar="0" aria-label="Iniciar partilha de entrega de 3 minutos">▶ Iniciar</button></section>
+      <section class="conq-etapa" data-conq-etapa="1"><div><h4>2. Partilha da conquista</h4><p>Quem celebra o tempo limpo · 3 minutos</p><span data-conq-status>Aguarda a entrega</span></div><button type="button" class="pill" data-conq-iniciar="1" aria-label="Iniciar partilha da conquista de 3 minutos" disabled>▶ Iniciar</button></section>
+    </div>`}),
   evite: () => ({k:"Para lembrar", t:"Evite e Procure", html:`
     <div class="ep">
       <div class="ep-card ep-evite"><h4>Evite</h4><ul>${EVITE.map(x=>`<li>${x}</li>`).join("")}</ul></div>
@@ -2059,7 +2080,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest(".js-ata-adm") && !CONFIG.ATA_ADM_URL){ e.preventDefault(); toast("Link da ata administrativa ainda não configurado"); return; }
   if(ata && !CONFIG.ATA_URL){ e.preventDefault(); toast("Link da ata ainda não configurado"); return; }
   const tm = e.target.closest("[data-timer]");
-  if(tm){ filaAtiva=null; timerTipo=+tm.dataset.timer===3?"curto":"partilha"; abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
+  if(tm){ conqFluxo.etapa=null; conqFluxo.retornar=false; filaAtiva=null; timerTipo=+tm.dataset.timer===3?"curto":"partilha"; abrirSheet(); escolher(+tm.dataset.timer); timerFim=tm.dataset.timerFim||null; iniciar(); return; }
 });
 
 
@@ -2074,6 +2095,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 /* ---------- timer ---------- */
 let total=180, resta=180, tick=null, avisou=false, timerFim=null, timerAte=0, timerTipo="partilha";
 const timerAvisosEmitidos=new Set();
+const conqFluxo={etapa:null,pagina:null,retornar:false,feitas:[false,false]};
 function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
@@ -2097,6 +2119,7 @@ function render(){
   $("#t-go").textContent = tick ? "Pausar" : "Iniciar";
   $("#t-go").setAttribute("aria-label", tick ? "Pausar" : "Iniciar");
   $("#sheet").classList.toggle("rodando",!!tick);
+  renderConquistas();
 }
 function renderTimerSorteio(){
   $$("[data-partilha-tempo]").forEach(el=>{ el.textContent=fmt(resta); });
@@ -2130,6 +2153,7 @@ function timerPasso(){
   if(resta<=0){
     parar();
     filaConcluirNoTempo();
+    conqConcluirNoTempo();
     abrirPlaca(timerFim || (curto?"fim-curto":"fim"),15000);
     try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
   }else{
@@ -2142,6 +2166,55 @@ function timerPasso(){
 }
 function parar(){ clearInterval(tick); tick=null; timerAte=0; render(); }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && tick) timerPasso(); });
+
+/* Dois momentos da troca de fichas, com início manual da segunda partilha. */
+function renderConquistas(){
+  document.querySelectorAll("[data-conq-etapa]").forEach(card=>{
+    const i=Number(card.dataset.conqEtapa), feita=conqFluxo.feitas[i], ativa=conqFluxo.etapa===i;
+    const pronta=!feita && !ativa && (i===0 || conqFluxo.feitas[0]);
+    card.classList.toggle("conq-pronta",pronta);
+    card.classList.toggle("conq-concluida",feita);
+    card.classList.toggle("conq-ativa",ativa);
+    card.querySelector("[data-conq-status]").textContent=feita?"✓ Concluída":ativa?"Em partilha":pronta?"Pronta para iniciar":"Aguarda a entrega";
+    const botao=card.querySelector("[data-conq-iniciar]");
+    botao.disabled=(i===1 && !conqFluxo.feitas[0]) || ativa;
+    botao.textContent=feita?"↻ Repetir":"▶ Iniciar";
+  });
+  const momento=$("#timer-momento");
+  momento.hidden=conqFluxo.etapa===null;
+  momento.textContent=conqFluxo.etapa===0?"Partilha de entrega":conqFluxo.etapa===1?"Partilha da conquista":"";
+}
+function conqConcluirNoTempo(){
+  if(conqFluxo.etapa===null) return;
+  conqFluxo.feitas[conqFluxo.etapa]=true;
+  conqFluxo.etapa=null;
+  conqFluxo.retornar=true;
+  renderConquistas();
+}
+function conqVoltarAposTempo(){
+  if(!conqFluxo.retornar) return;
+  conqFluxo.retornar=false;
+  fecharSheet();
+  if(!$("#slides").hidden && slModo==="roteiro" && conqFluxo.pagina!==null && SL[conqFluxo.pagina]?.querySelector("[data-conq-etapa]")){
+    slMostrar(conqFluxo.pagina);
+  }
+  renderConquistas();
+  const proximo=document.querySelector("#sl-card .conq-pronta [data-conq-iniciar]");
+  if(proximo) proximo.focus({preventScroll:true});
+}
+document.addEventListener("click",e=>{
+  const botao=e.target.closest("[data-conq-iniciar]"); if(!botao) return;
+  const i=Number(botao.dataset.conqIniciar);
+  if(botao.disabled || (i!==0 && i!==1)) return;
+  conqFluxo.retornar=false; filaRetornar=false; filaAtiva=null; fecharPlaca();
+  if(i===0) conqFluxo.feitas=[false,false];
+  else conqFluxo.feitas[1]=false;
+  conqFluxo.etapa=i;
+  conqFluxo.pagina=!$("#slides").hidden && SL[slI]?.querySelector("[data-conq-etapa]")?slI:null;
+  timerTipo="partilha"; escolher(3); timerFim=null; abrirSheet(); iniciar();
+  renderConquistas();
+});
+
 function mostrar(t,s,ico,fim){
   // usa a mesma placa dos botões "Faltam 2 minutos" e "Seu tempo acabou"
   abrirPlaca(fim ? "fim" : "2min",15000);
@@ -2723,7 +2796,7 @@ function slMostrar(i){
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
   document.querySelector('[data-sl="1"]').disabled = slI===SL.length-1;
-  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio(); filaRender();
+  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio(); filaRender(); renderConquistas();
   $("#sl-busca").hidden = slModo!=="diretrizes"; if(slModo==="diretrizes") slbMarcar();
   { const rv=rvAtivo(); if(rv) rvIr(rv, voltando ? 99 : 0); }
   slAjustar();
@@ -2874,6 +2947,7 @@ function fecharPlaca(){
   if($("#placa").hidden) return;
   $("#placa").hidden=true;
   filaVoltarAposTempo();
+  conqVoltarAposTempo();
   if(placaTelaCheia){ placaTelaCheia=false; f11IgnorarAte=Date.now()+1500; try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){} }
 }
 document.addEventListener("click",e=>{
@@ -3076,6 +3150,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-fila-iniciar]")){
     if(!item.nome.trim() || item.feito) return;
     filaRetornar=false; fecharPlaca();
+    conqFluxo.etapa=null; conqFluxo.retornar=false;
     filaPagina=!$("#slides").hidden && SL[slI]?.querySelector("[data-fila-inline]")?slI:null;
     filaAtiva=item.id; timerTipo="partilha"; escolher(10); timerFim=null; abrirSheet(); iniciar(); filaRender(); return;
   }
