@@ -1311,11 +1311,12 @@ body.com-lateral .lat-bt{display:flex}
 .celebracao footer p{font:600 16px/1.4 Inter,system-ui,sans-serif;color:var(--indigo);margin:4px 0 10px}
 .celebracao-x{position:absolute;right:16px;top:16px;z-index:4;border:0;border-radius:50%;width:44px;height:44px;background:white;color:var(--indigo);font-size:22px;cursor:pointer}
 .celebracao-emojis{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-.celebracao-emojis span{position:absolute;left:var(--x);top:-80px;font-size:clamp(28px,4vw,56px);animation:celebrar-cair 4s var(--d) 2 both;opacity:0}
-@keyframes celebrar-cair{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(115vh) rotate(calc(var(--r)*160deg));opacity:0}}
+.celebracao-emojis span{position:absolute;left:var(--x);top:auto;bottom:-70px;font-size:var(--size);line-height:1.2;animation:celebrar-subir var(--dur) var(--d) linear infinite both;opacity:0;will-change:transform}
+@keyframes celebrar-subir{0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate3d(var(--drift),-115vh,0) rotate(24deg);opacity:0}}
 @media(max-width:700px){.celebracao{padding:18px 12px}.celebracao h2{margin:0 40px;font-size:28px}.celebracao footer p{font-size:14px}}
 @media(max-height:450px) and (orientation:landscape){.celebracao{padding:12px}.celebracao h2{font-size:25px}.celebracao header p{font-size:18px;margin-top:3px}.celebracao footer p{display:none}.celebracao footer .pill{padding:8px 18px}}
-@media(prefers-reduced-motion:reduce){.celebracao-emojis span{animation:none;opacity:.8;top:var(--x)}}
+@media(prefers-reduced-motion:reduce){.celebracao-emojis span{animation:none;opacity:.8;top:var(--y);bottom:auto;will-change:auto}.celebracao-emojis span:nth-child(n+25){display:none}}
+.celebracao footer{z-index:4}
 </style>
 </head>
 <body>
@@ -2284,12 +2285,28 @@ function abrirCelebracao(){
   fecharFicha();fecharSheet();
   $("#celebracao-img").src="assets/"+f.img+".png";$("#celebracao-img").alt=f.d;
   $("#celebracao-tempo").textContent=f.t;
+  const coracoes=["🧡","💚","❤️","💙","💛","🤍","🩶","🖤"];
+  const coracao=coracoes[conqFluxo.ficha]||"🤍";
+  const simbolos=["🎉","✨","🙌","🥳","👏🏼","🤩","🎊",coracao,coracao,conqFluxo.ficha===3?"🔷":coracao];
+  const camada=$("#celebracao .celebracao-emojis");
+  camada.replaceChildren();
+  for(let i=0;i<(innerWidth<=700?112:160);i++){
+    const el=document.createElement("span");
+    el.textContent=simbolos[i%simbolos.length];
+    el.style.setProperty("--x",((i*37.31+3)%98).toFixed(2)+"%");
+    el.style.setProperty("--dur",(4+(i%11)*.27).toFixed(2)+"s");
+    el.style.setProperty("--d",(-((i*1.73)%7)).toFixed(2)+"s");
+    el.style.setProperty("--drift",((i%2?1:-1)*(12+i%45))+"px");
+    el.style.setProperty("--size",(24+i%19)+"px");
+    el.style.setProperty("--y",((i*29)%94)+"%");
+    camada.appendChild(el);
+  }
   $("#celebracao").hidden=false;
   $("#celebracao-voltar").focus({preventScroll:true});
 }
 function fecharCelebracao(){
   if($("#celebracao").hidden) return;
-  $("#celebracao").hidden=true;conqFluxo.celebrar=false;conqVoltarAposTempo();
+  $("#celebracao").hidden=true;$("#celebracao .celebracao-emojis").replaceChildren();conqFluxo.celebrar=false;conqVoltarAposTempo();
 }
 document.addEventListener("click",e=>{if(e.target.closest("[data-celebracao-fechar]")) fecharCelebracao();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("#celebracao").hidden){e.preventDefault();fecharCelebracao();}});
