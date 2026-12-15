@@ -1178,14 +1178,14 @@ body.com-lateral .lat-bt{display:flex}
 }
 
 /* Marca do grupo e fila de partilhas */
-.timer-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 0 18px auto}
+
 .fila-painel{position:absolute;z-index:15;right:24px;top:100px;bottom:86px;width:min(440px,calc(100% - 48px));overflow:auto;background:#fff;border:2px solid #CBE7F7;border-radius:24px;padding:22px;box-shadow:0 16px 50px #174A6B33;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
 .fila-painel[hidden]{display:none}
 .fila-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}.fila-cab h3{font-size:23px;margin:0}.fila-cab .pill{padding:8px 14px;min-height:44px}
 .fila-painel p{font-size:15px;line-height:1.5;margin:12px 0}.fila-duracao{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:700}.fila-duracao input{width:76px;border:2px solid #CBE7F7;border-radius:12px;padding:10px;color:inherit;font:inherit}
 .fila-lista{list-style:none;padding:0;margin:18px 0;display:grid;gap:12px}.fila-lista li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;background:#EDF7FC;border-radius:16px;padding:12px;border:2px solid transparent}.fila-lista li.em-andamento{border-color:#2184B5}.fila-num{padding-top:10px;font-weight:800}.fila-lista [data-fila-nome]{width:100%;min-width:0;box-sizing:border-box;border:1px solid #CBE7F7;border-radius:10px;background:white;padding:10px;font:inherit;font-size:16px;color:inherit}.fila-acoes{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.fila-acoes .pill{font-size:13px;padding:8px 12px;min-height:44px}.fila-check{font-size:13px;display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}.fila-check input{width:20px;height:20px;accent-color:#2184B5}.fila-remover{border:0;background:transparent;color:inherit;font-size:18px;min-width:44px;min-height:44px;margin-left:auto;cursor:pointer}.fila-lista li.concluida .fila-num,.fila-lista li.concluida [data-fila-nome]{text-decoration:line-through;color:#59717F}.fila-rodape{position:sticky;bottom:-22px;background:#fff;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}.fila-rodape span,.fila-resumo{font-size:14px;font-weight:700}.fila-painel .fila-dica{font-size:13px}.fila-painel button:disabled{opacity:.45;cursor:default}
-@media(max-width:700px){.timer-logo{width:86px;height:86px;margin-bottom:14px}.fila-painel{top:100px;bottom:82px;right:12px;width:calc(100% - 24px);box-sizing:border-box;padding:16px;border-radius:20px}.fila-cab h3{font-size:20px}.sl-top .sl-acoes{gap:6px}.fila-abrir{font-size:24px}}
-@media(max-height:420px) and (orientation:landscape){.timer-logo{width:60px;height:60px;margin-bottom:8px}.fila-painel{top:72px;bottom:60px}}
+@media(max-width:700px){.fila-painel{top:100px;bottom:82px;right:12px;width:calc(100% - 24px);box-sizing:border-box;padding:16px;border-radius:20px}.fila-cab h3{font-size:20px}.sl-top .sl-acoes{gap:6px}.fila-abrir{font-size:24px}}
+@media(max-height:420px) and (orientation:landscape){.fila-painel{top:72px;bottom:60px}}
 
 </style>
 </head>
@@ -1401,8 +1401,7 @@ Senha: 000000
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="sheet tela" id="sheet" role="dialog" aria-label="Cronômetro">
   <div class="tela-pill">
-    <img class="timer-logo" src="assets/logo.png" alt="Grupo Transcender de Narcóticos Anônimos">
-    <div class="t-dica">Toque para editar</div>
+    <div class="t-dica">Boa partilha!</div>
     <div class="visor" id="visor">3:00</div>
     <div class="tela-linha">
       <div class="presets" id="presets"></div>
@@ -1614,18 +1613,9 @@ const B = {
     <div class="marcador"><span class="ct-rot">Onde paramos</span><input type="text" class="marcador-in" data-marcador placeholder="ex: Texto Básico, p. 52, 2º parágrafo" aria-label="Onde paramos na leitura"></div>
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
     <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
-  tempo: () => ({k:"Partilhas", t:"Tempo e lista de partilhas", azul:true, html:`
-    <div class="fala"><p>O tempo de partilha é de 10 minutos e pode ser reduzido conforme a necessidade da reunião.</p></div>
+  tempo: () => ({k:"Partilhas", t:"Partilhas", azul:true, html:`
     <div class="acoes-passo"><button type="button" class="pill" data-fila-abrir aria-controls="fila-painel" aria-expanded="false">☷ Lista de partilhas</button><span class="fila-resumo" data-fila-total></span></div>
-    <div class="sorteio-timer" role="group" aria-label="Tempo de partilha">
-      <div class="sorteio-tempo"><span>Tempo de partilha</span><output data-partilha-tempo role="timer" aria-label="Tempo restante da partilha">10:00</output></div>
-      <div class="sorteio-controles">
-        <label>Minutos<input data-partilha-minutos type="number" min="1" max="180" step="1" value="10" inputmode="numeric" aria-label="Minutos da partilha"></label>
-        <button type="button" class="pill" data-partilha-acao="iniciar">Iniciar</button>
-        <button type="button" class="pill claro" data-partilha-acao="reiniciar">Reiniciar</button>
-      </div>
-    </div>
-    <div class="nota azul">As placas aparecem automaticamente quando faltam 2 minutos e quando o tempo termina.</div>`}),
+    <div class="acoes-passo"><button type="button" class="pill" data-timer="10">Iniciar partilha</button></div>`}),
   principios: () => ({k:"Partilhas", t:"Retorno Espiritual", azul:true, html:`
     <p class="principio-fonte">Retiradas da literatura oficial de Narcóticos Anônimos.</p>
     <div class="presente" data-presente>
