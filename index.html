@@ -1317,6 +1317,30 @@ body.com-lateral .lat-bt{display:flex}
 @media(max-height:450px) and (orientation:landscape){.celebracao{padding:12px}.celebracao h2{font-size:25px}.celebracao header p{font-size:18px;margin-top:3px}.celebracao footer p{display:none}.celebracao footer .pill{padding:8px 18px}}
 @media(prefers-reduced-motion:reduce){.celebracao-emojis span{animation:none;opacity:.8;top:var(--y);bottom:auto;will-change:auto}.celebracao-emojis span:nth-child(n+25){display:none}}
 .celebracao footer{z-index:4}
+
+/* Leitura à distância no compartilhamento de tela do computador. */
+@media(min-width:861px) and (min-height:550px){
+.sl-fila .fila-inline .fila-lista li{height:clamp(44px,5.2vh,60px);grid-template-columns:36px minmax(0,1fr) 52px 44px 44px;gap:10px;padding:0 10px}
+.sl-fila .fila-lista [data-fila-nome]{font-size:clamp(24px,1.8vw,34px);height:calc(clamp(44px,5.2vh,60px) - 4px);line-height:1.15;padding:2px 8px}
+.sl-fila .fila-num{font-size:22px}
+.sl-fila .fila-acoes .pill{height:38px;min-height:38px}
+.sl-fila .fila-acoes .pill svg{width:24px;height:24px}
+.sl-fila .fila-check,.sl-fila .fila-remover{width:44px;height:40px;min-width:44px;min-height:40px}
+.sl-fila .fila-check input{width:26px;height:26px}
+.sl-fila .fila-remover{font-size:23px}
+.sl-fila .fila-painel p{font-size:18px}
+.sl-fila .fila-rodape .pill,.sl-fila .fila-rodape [data-fila-total],.sl-fila .iniciar-partilhas{font-size:17px}
+.ficha-modal.conq-exibindo .fm-card{width:96vw;max-width:1800px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.ficha-modal.conq-exibindo .fm-card img{height:calc(100dvh - 64px);max-height:1100px}
+.ficha-modal.conq-exibindo .fm-sub{font-size:clamp(30px,3vw,48px)}
+.ficha-modal.conq-exibindo h3{font-size:clamp(32px,3.2vw,52px)}
+.ficha-modal.conq-exibindo .fm-conq-controles{padding:22px}
+.ficha-modal.conq-exibindo .fm-conq-tempo{flex-direction:column;align-items:center;font-size:clamp(20px,1.8vw,30px);gap:16px}
+.ficha-modal.conq-exibindo .fm-conq-tempo output{font-size:clamp(88px,8vw,140px);font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.ficha-modal.conq-exibindo .fm-conq-botoes{gap:10px;margin-top:22px}
+.ficha-modal.conq-exibindo .fm-conq-botoes .pill{font-size:17px;padding:12px 16px;min-height:48px}
+}
+
 </style>
 </head>
 <body>
