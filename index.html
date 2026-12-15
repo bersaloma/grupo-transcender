@@ -1341,6 +1341,14 @@ body.com-lateral .lat-bt{display:flex}
 .ficha-modal.conq-exibindo .fm-conq-botoes .pill{font-size:17px;padding:12px 16px;min-height:48px}
 }
 
+
+.descontinuados-card{margin-top:22px!important}
+.disc-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.disc-cab h3{margin:0;font:400 clamp(24px,3vw,32px)/1.2 "DM Serif Display",Georgia,serif;color:var(--titulo)}
+.descontinuados-card>p{font-size:15px;line-height:1.5;margin:12px 0;color:var(--indigo)}
+.disc-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.disc-registro{min-height:64px;padding:12px 28px 12px 12px!important}
+.disc-vazio{font-size:15px;color:var(--indigo-2);margin:0}
 </style>
 </head>
 <body>
@@ -2577,6 +2585,12 @@ function slot(grupo,enc,nome,fim,rot){
     ${fim?`<span class="slot-fim">${vencido(fim)?"termo vencido":"até "+fim}</span>`:""}
   </button>`;
 }
+
+function qTexto(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function descontinuadosHTML(Q){
+  return `<article class="passo descontinuados-card"><div class="disc-cab"><h3>Serviços descontinuados</h3><button type="button" class="pill" data-disc-adicionar>+ Adicionar</button></div><p>Registre o nome e a data de saída do serviço.</p><div class="disc-lista">${(Q.descontinuados||[]).length?(Q.descontinuados||[]).map(([id,nome,data])=>`<button type="button" class="slot disc-registro" title="Toque para atualizar" data-slot data-g="Descontinuados" data-e="${qTexto(id)}" data-n="${qTexto(nome)}" data-f="${qTexto(data)}"><span class="slot-nome">${qTexto(nome)}</span><span class="slot-fim">Saída em ${qTexto(data)||"data não informada"}</span><span class="slot-edit" aria-hidden="true">✎</span></button>`).join(""):'<p class="disc-vazio">Nenhuma saída registrada.</p>'}</div></article>`;
+}
+
 function renderQuadro(Q, fonte){
   QUADRO_ATUAL=Q;
   const hoje=hojeNome();
@@ -2605,6 +2619,7 @@ function renderQuadro(Q, fonte){
     <div class="passo-head"><h3>Servidores da Mesa</h3></div>
     <div class="mesa-grid editando">${Q.mesa.map(([enc,n,d])=>slot("Mesa",enc,n,d,enc)).join("")}</div>
   </article>
+  ${descontinuadosHTML(Q)}
   <div class="quadro-planilha"><a class="pill claro" href="https://docs.google.com/spreadsheets/d/${CONFIG.QUADRO_SHEET_ID}/edit" target="_blank" rel="noopener">Abrir planilha</a></div>`;
 }
 function csvLinhas(txt){
@@ -2618,9 +2633,10 @@ const QCACHE="quadro-cache";
 function quadroGuardado(){ try{ const r=JSON.parse(localStorage.getItem(QCACHE)||"null"); return Array.isArray(r)&&r.length>1 ? r : null; }catch(e){ return null; } }
 function quadroDaPlanilha(rows){
   try{ if(Array.isArray(rows) && rows.length>1) localStorage.setItem(QCACHE, JSON.stringify(rows)); }catch(e){}
-  const Q={mesa:[],dias:[]}; const dias={};
+  const Q={mesa:[],dias:[],descontinuados:[]}; const dias={};
   rows.slice(1).forEach(r=>{ const [g,enc,nome,fim]=r.map(x=>(x||"").trim()); if(!g||!enc) return;
     const G=g.toLowerCase();
+    if(G==="descontinuados"){if(nome) Q.descontinuados.push([enc,nome,fim]);return;}
     if(G==="mesa") Q.mesa.push([enc,nome,fim]);
     else { if(!dias[enc]){ dias[enc]=[enc,["",""],["",""]]; Q.dias.push(dias[enc]); }
       if(G.startsWith("modera")) dias[enc][1]=[nome,fim]; else if(G.startsWith("apoio")) dias[enc][2]=[nome,fim]; }
@@ -2686,11 +2702,20 @@ document.addEventListener("keydown",e=>{
 let qAlvo=null;
 const sessao={get(k){try{return sessionStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 document.addEventListener("click",e=>{
-  const sl=e.target.closest("[data-slot]");
+  let sl=e.target.closest("[data-slot]");
+  if(e.target.closest("[data-disc-adicionar]")){
+    sl=document.createElement("button");
+    Object.assign(sl.dataset,{g:"Descontinuados",e:"Saída "+crypto.randomUUID(),n:"",f:""});
+  }
   if(sl && !CONFIG.QUADRO_API_URL){ toast("A edição pelo site ainda está sendo ligada. Por enquanto, edite na planilha."); setTimeout(()=>window.open(`https://docs.google.com/spreadsheets/d/${CONFIG.QUADRO_SHEET_ID}/edit`,"_blank"),900); return; }
   if(sl){ qAlvo=sl.dataset;
     $("#q-tit").textContent=sl.dataset.g==="Mesa"?sl.dataset.e:`${sl.dataset.g} · ${curto(sl.dataset.e)}`;
     $("#q-sub").textContent=sl.dataset.g==="Mesa"?"Mesa de servidores":NOTURNOS.includes(sl.dataset.e)?"Reunião das 23h à 1h":"Reunião das 19h às 21h";
+    const saida=sl.dataset.g==="Descontinuados";
+    if(saida){$("#q-tit").textContent="Serviços descontinuados";$("#q-sub").textContent="Nome e data de saída do serviço";}
+    $("#q-fim").closest("label").firstChild.textContent=saida?"Data de saída":"Fim do termo";
+    $("#q-nome").required=saida;$("#q-fim").required=saida;
+    $("#q-nome").placeholder=saida?"Nome da pessoa":"Deixe vazio para marcar como vago";
     $("#q-nome").value=sl.dataset.n; $("#q-fim").value=sl.dataset.f;
     $("#q-autor").value=sessao.get("q-autor"); $("#q-pin").value=sessao.get("q-pin");
     const precisaPin=PIN_PRECISA;
@@ -2703,6 +2728,13 @@ $("#q-fim").addEventListener("input",e=>{ let v=e.target.value.replace(/\D/g,"")
 $("#q-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const fim=$("#q-fim").value.trim(), autor=$("#q-autor").value.trim(), pin=$("#q-pin").value.trim();
+  if(qAlvo.g==="Descontinuados"){
+    const partes=fim.split("/").map(Number), [dia,mes,ano]=partes;
+    const d=new Date(Date.UTC(ano,mes-1,dia));
+    if(!$("#q-nome").value.trim() || !/^\d{2}\/\d{2}\/\d{4}$/.test(fim) || d.getUTCDate()!==dia || d.getUTCMonth()!==mes-1 || d.getUTCFullYear()!==ano){
+      $("#q-erro").textContent="Informe o nome e uma data de saída válida (dd/mm/aaaa).";return;
+    }
+  }
   if(fim && !/^\d{2}\/\d{2}\/\d{4}$/.test(fim)){ $("#q-erro").textContent="Use a data no formato dd/mm/aaaa."; return; }
   if(!autor){ $("#q-auth").hidden=false; $("#q-erro").textContent="Informe seu nome. Ele fica registrado no histórico."; return; }
   $("#q-salvar").disabled=true; $("#q-salvar").textContent="Salvando…";
