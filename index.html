@@ -1187,6 +1187,26 @@ body.com-lateral .lat-bt{display:flex}
 @media(max-width:700px){.fila-painel{top:100px;bottom:82px;right:12px;width:calc(100% - 24px);box-sizing:border-box;padding:16px;border-radius:20px}.fila-cab h3{font-size:20px}.sl-top .sl-acoes{gap:6px}.fila-abrir{font-size:24px}}
 @media(max-height:420px) and (orientation:landscape){.fila-painel{top:72px;bottom:60px}}
 
+
+/* Cronômetro centralizado, seguindo a referência da Diversitona. */
+.sheet.tela .tela-pill{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(90vw,1000px);max-width:90vw;text-align:center!important}
+.sheet.tela .visor{font-size:clamp(84px,24vw,300px)!important;line-height:1.05;text-align:center!important;letter-spacing:-.045em}
+.sheet.tela .t-dica{text-align:center;font-size:clamp(20px,3.8vw,30px);font-weight:600;color:#eee;opacity:1;margin:0 0 26px}
+.sheet.tela .tela-linha{justify-content:center!important;margin-top:24px!important;gap:14px!important}
+.sheet.tela .tela-linha .ic{box-sizing:border-box;min-height:48px;height:48px!important;border:1px solid #555!important;background:transparent!important;border-radius:999px!important;opacity:1}
+.sheet.tela #t-go{width:auto!important;min-width:104px;padding:0 24px!important;font-size:17px!important;color:#ddd!important}
+.sheet.tela #t-zera{width:72px!important;color:#ddd!important}
+.sheet.tela #t-fechar{all:unset;position:absolute;top:max(24px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));box-sizing:border-box;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#222;color:#fff;cursor:pointer}
+.sheet.tela #t-fechar svg{width:26px;height:26px}
+.fila-painel.fila-inline{position:static;width:100%;max-width:none;max-height:none;box-sizing:border-box;overflow:visible;box-shadow:none;margin:0;border:1px solid #CBE7F7;border-radius:18px;padding:18px;background:#fff}
+.fila-inline .fila-cab [data-fila-fechar]{display:none}
+.fila-inline .fila-lista{margin:12px 0;max-height:260px;overflow-y:auto}
+.fila-inline .fila-lista li{padding:10px;grid-template-columns:24px minmax(0,1fr)}
+.fila-inline .fila-rodape{position:static;padding:4px 0}
+.fila-inline .fila-dica{display:none}
+.iniciar-partilhas{width:100%;justify-content:center}
+@media(max-height:420px) and (orientation:landscape){.sheet.tela .visor{font-size:clamp(80px,26vh,140px)!important}.sheet.tela .t-dica{margin-bottom:12px;font-size:20px}.sheet.tela .tela-linha{margin-top:14px!important}}
+
 </style>
 </head>
 <body>
@@ -1380,7 +1400,6 @@ Senha: 000000
   <aside class="fila-painel" id="fila-painel" aria-label="Lista de partilhas" hidden>
     <div class="fila-cab"><h3>Lista de partilhas</h3><button type="button" class="pill claro" data-fila-fechar aria-label="Fechar lista de partilhas">✕</button></div>
     <p>Adicione os nomes na ordem das mãos levantadas. Marque quem concluiu para contar no resumo.</p>
-    <label class="fila-duracao">Minutos por partilha <input type="number" data-fila-minutos min="1" max="180" value="5" inputmode="numeric"></label>
     <ol class="fila-lista" data-fila-lista></ol>
     <div class="fila-rodape"><button type="button" class="pill" data-fila-adicionar>+ Adicionar nome</button><span data-fila-total aria-live="polite"></span></div>
     <p class="fila-dica">Salva neste aparelho. O fim do tempo avisa; o servidor confirma a conclusão.</p>
@@ -1400,6 +1419,7 @@ Senha: 000000
 </div>
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="sheet tela" id="sheet" role="dialog" aria-label="Cronômetro">
+<button class="ic" id="t-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="tela-pill">
     <div class="t-dica">Boa partilha!</div>
     <div class="visor" id="visor">3:00</div>
@@ -1408,7 +1428,6 @@ Senha: 000000
       <span class="sep"></span>
       <button class="ic" id="t-go" aria-label="Iniciar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
       <button class="ic" id="t-zera" aria-label="Zerar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-      <button class="ic" id="t-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="status" id="status" hidden></div>
   </div>
@@ -1614,8 +1633,8 @@ const B = {
     <div class="acoes-passo"><button class="pill" data-timer="3" data-timer-fim="fim">Iniciar 3 minutos</button><a class="pill claro" href="placas.html?seq=1min,fim" target="_blank" rel="noopener">Abrir placas em nova janela</a></div>
     <div class="nota azul">As placas aparecem sozinhas: quando faltar 1 minuto e quando o tempo acabar.</div>`}),
   tempo: () => ({k:"Partilhas", t:"Partilhas", azul:true, html:`
-    <div class="acoes-passo"><button type="button" class="pill" data-fila-abrir aria-controls="fila-painel" aria-expanded="false">☷ Lista de partilhas</button><span class="fila-resumo" data-fila-total></span></div>
-    <div class="acoes-passo"><button type="button" class="pill" data-timer="10">Iniciar partilha</button></div>`}),
+    <div data-fila-inline></div>
+    <div class="acoes-passo"><button type="button" class="pill iniciar-partilhas" data-timer="10">Iniciar partilhas</button></div>`}),
   principios: () => ({k:"Partilhas", t:"Retorno Espiritual", azul:true, html:`
     <p class="principio-fonte">Retiradas da literatura oficial de Narcóticos Anônimos.</p>
     <div class="presente" data-presente>
@@ -2023,7 +2042,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); 
 
 /* ---------- timer ---------- */
 let total=180, resta=180, tick=null, avisou=false, timerFim=null;
-function fmt(s){ const m=Math.floor(s/60), r=s%60; return m+":"+String(r).padStart(2,"0"); }
+function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
 function setupTimer(presets){
   const fab=$("#timer-fab");
   if(!presets){ fab.hidden=true; return; }
@@ -2043,7 +2062,7 @@ function render(){
   $("#timer-fab-txt").textContent = tick ? fmt(resta) : "Cronômetro";
   fab.classList.toggle("rodando",!!tick);
   fab.classList.toggle("alerta",!!tick && resta<=120);
-  $("#t-go").innerHTML = tick ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
+  $("#t-go").textContent = tick ? "Pausar" : "Iniciar";
   $("#t-go").setAttribute("aria-label", tick ? "Pausar" : "Iniciar");
   $("#sheet").classList.toggle("rodando",!!tick);
 }
@@ -2638,6 +2657,8 @@ function slMostrar(i){
   slI=Math.max(0,Math.min(SL.length-1,i));
   slSalvarPos();
   const card=$("#sl-card");
+  const fila=$("#fila-painel"); if(card.contains(fila)) $("#slides").appendChild(fila);
+  fila.classList.remove("fila-inline");
   card.innerHTML="";
   let clone=SL[slI].cloneNode(true); clone.removeAttribute("id");
   if(clone.classList.contains("fase")){                                   // divisória vira slide inteiro
@@ -2648,6 +2669,8 @@ function slMostrar(i){
   const cont=document.createElement("div"); cont.className="sl-conteudo";
   while(clone.firstChild) cont.appendChild(clone.firstChild);
   clone.appendChild(cont); card.appendChild(clone);
+  const filaLugar=card.querySelector("[data-fila-inline]");
+  if(filaLugar){ filaLugar.appendChild(fila); fila.classList.add("fila-inline"); filaAbrir(); }
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
   document.querySelector('[data-sl="1"]').disabled = slI===SL.length-1;
@@ -2950,7 +2973,7 @@ function filaRender(){
     lista.replaceChildren();
     itens.forEach((item,i)=>{
       const li=document.createElement("li"); li.dataset.filaId=item.id;
-      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar>Iniciar</button><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-acoes"><label class="fila-check"><input type="checkbox" data-fila-feito> Concluída</label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
       li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
       li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
       lista.appendChild(li);
@@ -2962,10 +2985,7 @@ function filaRender(){
     li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
     li.querySelector("[data-fila-feito]").checked=item.feito;
     li.querySelector("[data-fila-feito]").disabled=!item.nome.trim();
-    li.querySelector("[data-fila-iniciar]").disabled=!item.nome.trim() || item.feito || filaAtiva===item.id;
-    li.querySelector("[data-fila-iniciar]").textContent=filaAtiva===item.id && !item.feito ? "Em partilha" : "Iniciar";
   });
-  const min=box.querySelector("[data-fila-minutos]"); if(document.activeElement!==min) min.value=r.filaMinutos||5;
   document.querySelectorAll("[data-fila-total]").forEach(el=>el.textContent=plural(r.partilhas||0,"partilha concluída","partilhas concluídas"));
 }
 document.addEventListener("click",e=>{
@@ -2975,11 +2995,6 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-fila-adicionar]")){ filaAdicionar(); return; }
   const li=e.target.closest("[data-fila-id]"); if(!li) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
-  if(e.target.closest("[data-fila-iniciar]")){
-    const minutos=$("#fila-painel [data-fila-minutos]"); if(!minutos.checkValidity()){minutos.reportValidity();return;}
-    if(!item.nome.trim() || item.feito) return;
-    filaAtiva=item.id; escolher(Number(minutos.value)); timerFim=null; iniciar(); filaRender(); return;
-  }
   if(e.target.closest("[data-fila-remover]")){
     if(item.feito) r.partilhas=Math.max(0,(r.partilhas||0)-1);
     if(filaAtiva===item.id){filaAtiva=null;parar();}
@@ -2987,10 +3002,6 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("input",e=>{
-  if(e.target.matches("[data-fila-minutos]")){
-    if(!e.target.checkValidity()) return;
-    const r=rascLer(); r.filaMinutos=Number(e.target.value); filaGravar(r); return;
-  }
   if(!e.target.matches("[data-fila-nome]")) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===e.target.closest("[data-fila-id]").dataset.filaId); if(!item) return;
   item.nome=e.target.value; if(!item.nome.trim() && item.feito){item.feito=false;r.partilhas=Math.max(0,(r.partilhas||0)-1);} filaGravar(r);
