@@ -2,7 +2,7 @@
 
 Implementação preparada para Fechada, Temática e Estudo. A ata administrativa mantém o fluxo atual.
 
-## Configuração pendente antes de ativar em produção
+## Configuração e implantação
 
 1. Destino confirmado pelo usuário: https://docs.google.com/spreadsheets/d/10KC9BhB0TfDunI08hkHtBZQLdhWH1VGmd41__g7aoMQ/edit#gid=1462863801 — aba Form Responses 1. Metadados e cabeçalhos conferidos.
 2. No projeto Apps Script já utilizado pelo quadro, atualizar Codigo.gs e os padrões de ATA_REGULAR_SHEET_ID e ATA_REGULAR_ABA já apontam para o destino confirmado. Se houver propriedades com esses nomes, devem apontar para o mesmo destino.
@@ -25,4 +25,4 @@ Chromium em 1440×900 e 390×844: edição/persistência de campos e localidades
 
 Backend em ambiente simulado: validação de data/horário/contagens; mapeamento das colunas antigas; atualização da mesma linha e preservação do carimbo original; escape de fórmulas; destino padrão confirmado; repetição após falha parcial.
 
-O salvamento real na planilha e a publicação permanecem pendentes da atualização da implantação Apps Script com login do proprietário.
+Implantação Apps Script atualizada para a versão 12 em 18/12/2026. Teste real confirmou inclusão e atualização na mesma linha (A373), com preservação das colunas existentes. O registro temporário de teste foi removido e a linha conferida vazia. O destino é a planilha e aba confirmadas acima.
