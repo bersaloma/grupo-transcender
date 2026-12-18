@@ -1349,6 +1349,21 @@ body.com-lateral .lat-bt{display:flex}
 .disc-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .disc-registro{min-height:64px;padding:12px 28px 12px 12px!important}
 .disc-vazio{font-size:15px;color:var(--indigo-2);margin:0}
+
+.ar-bloco,.ar-revisao{background:#fff;border:1px solid #CBE7F7;border-radius:16px;padding:14px;margin-top:14px;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
+.ar-bloco>summary{font-size:15px;font-weight:700;cursor:pointer;min-height:28px}.ar-bloco[open]>summary{margin-bottom:12px}
+.ar-revisao h4{font:400 24px/1.2 "DM Serif Display",Georgia,serif;color:var(--titulo);margin:0 0 8px}
+.ar-revisao>p,.ar-bloco p{font-size:14px;line-height:1.5;margin:8px 0}
+.ar-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.ar-campo{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700;min-width:0;margin:10px 0}
+.ar-campo input,.ar-campo select,.ar-campo textarea{box-sizing:border-box;min-width:0;width:100%;border:1px solid #BCDDEE;border-radius:10px;background:#fff;padding:10px;color:var(--indigo);font:400 16px/1.4 Inter,system-ui,sans-serif}
+.ar-campo textarea{resize:vertical}.ar-grade>.ar-campo{margin:0}.ar-campo[hidden]{display:none}
+.ar-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px 0}
+.ar-opcoes label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:32px}.ar-opcoes input{width:20px;height:20px;accent-color:#2184B5}
+.ar-bloco details{margin:10px 0}.ar-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ar-acoes .pill{font-size:14px;padding:11px 14px}
+.ar-rascunho{font-size:12px!important;font-weight:500;color:var(--indigo-2)}.ar-status{font-size:14px!important;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:700px){.ar-grade{grid-template-columns:1fr}.ar-bloco,.ar-revisao{padding:12px}.ar-opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -2102,6 +2117,7 @@ function renderRoteiro(id){
       </div>
       ${iluHTML(p.t)}${p.html}
     </article>`).join("");
+  arMontar(id);
   aplicarNome(); aplicarAta(); aplicarLinks(); progresso();
   setupTimer(r.timer);
 }
@@ -2307,6 +2323,7 @@ function conqConcluirNoTempo(){
   if(conquista && !conqFluxo.contabilizada){
     conqFluxo.contabilizada=true;
     const r=rascLer();r.numeroConquistas=Number(r.numeroConquistas||0)+1;
+    if(FICHAS[conqFluxo.ficha]) r.conquistas.push(FICHAS[conqFluxo.ficha].t);
     delete r.resumoEditado;rascSalvar(r);
   }
   renderConquistas();
@@ -2997,7 +3014,7 @@ function slMostrar(i){
   $("#sl-cont").textContent=(slI+1)+" / "+SL.length;
   document.querySelector('[data-sl="-1"]').disabled = slI===0;
   document.querySelector('[data-sl="1"]').disabled = slI===SL.length-1;
-  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio(); filaRender(); renderConquistas();
+  rascRender(); marcadorRender(); notasRender(); renderTimerSorteio(); filaRender(); renderConquistas(); arRender();
   $("#sl-busca").hidden = slModo!=="diretrizes"; if(slModo==="diretrizes") slbMarcar();
   { const rv=rvAtivo(); if(rv) rvIr(rv, voltando ? 99 : 0); }
   slAjustar();
@@ -3235,11 +3252,131 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#convite-modal").hidden){ $("#convite-modal").hidden=true; e.stopPropagation(); } },true);
 /* ---------- rascunho da ata (contadores dos cards) ---------- */
+/* Atas regulares: um rascunho por reunião, com revisão antes do envio. */
+const AR_TIPOS={fechada:"Fechada",tematica:"Temática",estudo:"Estudo"};
+const AR_UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const AR_PAISES=["Alemanha","Austrália","Argentina","Brasil","Bélgica","Canadá","Chile","Colômbia","Espanha","Estados Unidos","França","Grécia","Inglaterra","Itália","México","Nova Zelândia","Portugal","Catar","Suécia","Uruguai"];
+const AR_ORIGENS=["Rede social","Site","Cartaz","Placas","Cartão","Instituições governamentais","ONGs","Profissionais","Linha de Ajuda","Membro","Não informado"];
+let arEnviando=false,arMensagem="",rascMemoria=null;
+function arHoje(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=t=>p.find(x=>x.type===t).value;return v('year')+'-'+v('month')+'-'+v('day');}
+function arMeta(){return {mod:"",apoio:"",inicio:"19:00",tipo:"",estados:[],paises:[],outrosPaises:"",origens:[],observacoes:"",registrante:""};}
+function arPreparar(tipo){
+  if(!AR_TIPOS[tipo]) return;
+  const r=rascLer();r.regular={...arMeta(),...(r.regular||{})};
+  if(!r.regular.tipo) r.regular.tipo=AR_TIPOS[tipo];
+  arGravar(r);
+}
+function arGravar(r){rascMemoria=r;try{localStorage.setItem(RASC_KEY,JSON.stringify(r));}catch(e){arMensagem="Armazenamento do navegador indisponível. Mantenha esta página aberta até salvar a ata.";}}
+function arCampo(k,t,tipo="text",extra=""){return `<label class="ar-campo"><span>${t}</span><input data-ar-campo="${k}" type="${tipo}" ${tipo==="number"?'min="0" max="100000" step="1" inputmode="numeric"':'maxlength="200"'} ${extra}></label>`;}
+function arChecks(k,lista){return `<div class="ar-opcoes">${lista.map(v=>`<label><input type="checkbox" data-ar-lista="${k}" value="${v}">${v}</label>`).join("")}</div>`;}
+function arIdentificacao(){return `<div class="ar-grade">${arCampo("data","Data de abertura","date")}${arCampo("inicio","Início","time")}<label class="ar-campo"><span>Tipo de reunião</span><select data-ar-campo="tipo">${Object.values(AR_TIPOS).map(v=>`<option>${v}</option>`).join("")}</select></label>${arCampo("mod","Moderação — quem serviu")}${arCampo("apoio","Apoio — quem serviu")}</div>`;}
+function arPresencas(){return `<div class="ar-grade">${arCampo("participantes","Total de participantes","number")}${arCampo("visitantes","Visitantes","number")}</div><details><summary>Estados presentes</summary>${arChecks("estados",AR_UFS)}</details><details><summary>Países presentes</summary>${arChecks("paises",AR_PAISES)}${arCampo("outrosPaises","Outros países (separados por vírgula)")}</details>`;}
+function arIngressos(){return `<p>Quando soubermos, registramos como a pessoa conheceu a reunião.</p>${arChecks("origens",AR_ORIGENS)}`;}
+function arBloco(nome,conteudo){return `<details class="ar-bloco"><summary>${nome}</summary>${conteudo}<p class="ar-rascunho">Rascunho salvo automaticamente neste aparelho.</p></details>`;}
+function arRevisao(){return `<div class="ar-revisao"><h4>Revisar e salvar ata</h4><p>Conferimos os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao())}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label>${arCampo("registrante","Quem está registrando esta ata")}<label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Nova reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p></div>`;}
+function arMontar(tipo){
+  if(!AR_TIPOS[tipo]) return;
+  arPreparar(tipo);
+  document.querySelectorAll('#r-passos .passo').forEach(el=>{
+    const t=el.querySelector('h3')?.textContent;
+    if(t==='Abertura da Reunião') el.insertAdjacentHTML('beforeend',arBloco('Dados desta reunião',arIdentificacao()+`<button type="button" class="pill claro" data-ar-nova>Nova reunião</button>`));
+    if(t==='Boas-vindas') el.insertAdjacentHTML('beforeend',arBloco('Registrar presenças e localidades',arPresencas()));
+    if(t==='3ª Tradição') el.insertAdjacentHTML('beforeend',arBloco('Como a pessoa chegou à reunião',arIngressos()));
+    if(t==='Encerramento'){
+      el.querySelectorAll('.js-ata').forEach(b=>b.remove());
+      el.insertAdjacentHTML('beforeend',arRevisao());
+    }
+  });
+  arRender();
+}
+function arDados(r){
+  const m={...arMeta(),...(r.regular||{})};
+  return {id:r.id,data:r.data,inicio:m.inicio,tipo:m.tipo,moderacao:m.mod.trim(),apoio:m.apoio.trim(),participantes:Number(r.participantes||0),partilhas:Number(r.partilhas||0),visitantes:Number(r.visitantes||0),ingressos:Number(r.ingressos||0),estados:m.estados,paises:[...new Set([...m.paises,...m.outrosPaises.split(',').map(x=>x.trim()).filter(Boolean)])],origens:m.origens,conquistas:Number(r.numeroConquistas||0),fichas:r.conquistas,observacoes:m.observacoes.trim(),registrante:m.registrante.trim(),resumo:rascTexto(r)};
+}
+function arRender(){
+  if(!AR_TIPOS[atual]) return;
+  const r=rascLer(),m={...arMeta(),...(r.regular||{})};
+  document.querySelectorAll('[data-ar-campo]').forEach(el=>{
+    if(el===document.activeElement) return;
+    const k=el.dataset.arCampo;
+    el.value=k==='data'?r.data:k==='fichas'?r.conquistas.join(', '):['participantes','partilhas','visitantes','ingressos','numeroConquistas'].includes(k)?r[k]||0:m[k]||'';
+  });
+  document.querySelectorAll('[data-ar-lista]').forEach(el=>el.checked=(m[el.dataset.arLista]||[]).includes(el.value));
+  const igual=r.envioRegular?.assinatura===JSON.stringify(arDados(r));
+  document.querySelectorAll('[data-ar-status]').forEach(el=>el.textContent=arMensagem||(igual?'Ata salva na planilha em '+new Date(r.envioRegular.em).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):r.envioRegular?'Há alterações no rascunho. Revise e salve novamente.':'Rascunho salvo neste aparelho. Revise os dados antes de salvar na planilha.'));
+  document.querySelectorAll('[data-ar-salvar]').forEach(el=>{el.disabled=arEnviando;el.textContent=arEnviando?'Salvando…':igual?'Ata salva — conferir novamente':'Salvar ata na planilha';});
+}
+document.addEventListener('input',e=>{
+  if(!e.target.matches('[data-ar-campo]')) return;
+  const el=e.target,k=el.dataset.arCampo,r=rascLer();r.regular={...arMeta(),...(r.regular||{})};
+  if(['participantes','partilhas','visitantes','ingressos','numeroConquistas'].includes(k)){
+    if(!el.checkValidity()) return;r[k]=Number(el.value||0);
+  }else if(k==='data') {if(!el.value) return;r.data=el.value;}
+  else if(k==='fichas') r.conquistas=el.value.split(',').map(x=>x.trim()).filter(Boolean);
+  else r.regular[k]=el.value;
+  arMensagem='';delete r.resumoEditado;rascSalvar(r);
+});
+document.addEventListener('change',e=>{
+  if(e.target.matches('[data-ar-campo]')) {e.target.dispatchEvent(new Event('input',{bubbles:true}));return;}
+  if(!e.target.matches('[data-ar-lista]')) return;
+  const r=rascLer();r.regular={...arMeta(),...(r.regular||{})};const k=e.target.dataset.arLista;
+  const a=new Set(r.regular[k]);e.target.checked?a.add(e.target.value):a.delete(e.target.value);r.regular[k]=[...a];arMensagem='';rascSalvar(r);
+});
+function arValidar(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.inicio)) return 'Confira a data de abertura e o horário da reunião.';
+  const dt=new Date(d.data+'T12:00:00Z');if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==d.data) return 'Informe uma data válida.';
+  if(!Object.values(AR_TIPOS).includes(d.tipo)) return 'Confira o tipo de reunião.';
+  if(!d.moderacao||!d.apoio) return 'Confirme os nomes da moderação e do apoio. Se não houve apoio, registre “Sem apoio”.';
+  if(!d.registrante) return 'Informe quem está registrando a ata.';
+  for(const k of ['participantes','partilhas','visitantes','ingressos','conquistas']) if(!Number.isInteger(d[k])||d[k]<0||d[k]>100000) return 'Confira os números da reunião.';
+  if(d.participantes<1) return 'Informe o total de participantes da reunião.';
+  return '';
+}
+async function arSalvar(){
+  if(arEnviando) return;
+  const r=rascLer(),dados=arDados(r),erro=arValidar(dados);
+  if(erro){arMensagem=erro;arRender();return;}
+  const assinatura=JSON.stringify(dados);
+  if(r.envioRegular?.assinatura===assinatura){arMensagem='Esta versão da ata já foi salva na planilha.';arRender();return;}
+  arEnviando=true;arMensagem='Enviando a ata…';arRender();
+  try{
+    const pin=document.querySelector('#sl-card [data-ar-pin]')?.value||document.querySelector('[data-ar-pin]')?.value||sessao.get('q-pin');
+    const resposta=await fetch(CONFIG.QUADRO_API_URL,{method:'POST',body:JSON.stringify({acao:'ata_regular',pin,autor:dados.registrante,ata:dados})});
+    const j=await resposta.json();
+    if(!resposta.ok||!j.ok||j.id!==dados.id||!j.salvoEm){
+      if(/senha/i.test(j.erro||'')) document.querySelectorAll('[data-ar-pin-wrap]').forEach(el=>el.hidden=false);
+      throw Error(j.erro||'A conexão não confirmou o salvamento da ata. O rascunho foi mantido.');
+    }
+    const atualR=rascLer();
+    if(atualR.id===dados.id){atualR.envioRegular={assinatura,em:j.salvoEm,url:j.url||''};arGravar(atualR);}
+    arMensagem=atualR.id!==dados.id?'A ata anterior foi salva. O novo rascunho permanece aberto.':JSON.stringify(arDados(atualR))!==assinatura?'Ata salva. Há alterações posteriores no rascunho; revise e salve novamente.':'Ata salva na planilha em '+new Date(j.salvoEm).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
+  }catch(err){arMensagem=err.message||'Não foi possível confirmar o envio. O rascunho foi mantido; tente novamente.';}
+  finally{arEnviando=false;arRender();}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-ar-salvar]')) {arSalvar();return;}
+  if(e.target.closest('[data-ar-nova]')){
+    if(arEnviando||!confirmarAcao('Iniciar uma nova reunião? O rascunho atual será substituído.')) return;
+    parar();filaAtiva=null;filaRetornar=false;conqFluxo.retornar=false;conqFluxo.celebrar=false;fecharPlaca();conqFluxo.etapa=null;conqFluxo.feitas=[false,false];conqFluxo.ficha=null;conqFluxo.contabilizada=false;
+    const r=rascNovo();r.regular.tipo=AR_TIPOS[atual];arMensagem='';rascSalvar(r);arRender();
+  }
+});
+
 const RASC_KEY="ata-rascunho";
 function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function rascNovo(){ return {data:hojeISO(),visitantes:0,ingressos:0,participantes:0,partilhas:0,conquistas:[],fila:[],filaMinutos:5}; }
-function rascLer(){ let r=null; try{ r=JSON.parse(localStorage.getItem(RASC_KEY)||"null"); }catch(e){} if(!r || (r.data!==hojeISO() && !(r.filaAtualizada && Date.now()-r.filaAtualizada<8*60*60*1000))) r=rascNovo(); if(r.numeroConquistas==null) r.numeroConquistas=r.conquistas.length; return r; }
-function rascSalvar(r){ try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(e){} rascRender(); filaRender(); if(!$("#slides").hidden) slAjustar(); }
+function rascNovo(){ return {id:"ata-"+crypto.randomUUID(),data:arHoje(),regular:arMeta(),visitantes:0,ingressos:0,participantes:0,partilhas:0,conquistas:[],numeroConquistas:0,fila:[],filaMinutos:5}; }
+function rascLer(){
+  let r=null;try{r=JSON.parse(localStorage.getItem(RASC_KEY)||"null");}catch(e){}
+  if(!r) r=rascMemoria||rascNovo();
+  if(!Array.isArray(r.conquistas)) r.conquistas=[];
+  if(!Array.isArray(r.fila)) r.fila=[];
+  if(!r.id) r.id="ata-"+crypto.randomUUID();
+  r.regular={...arMeta(),...(r.regular||{})};
+  if(r.numeroConquistas==null) r.numeroConquistas=r.conquistas.length;
+  arGravar(r);return r;
+}
+function rascSalvar(r){ arGravar(r);rascRender();filaRender();arRender();if(!$("#slides").hidden) slAjustar(); }
+
 const plural=(n,um,varios)=>n+" "+(n===1?um:varios);
 function rascTexto(r){
   const [a,m,d]=r.data.split("-");
@@ -3269,7 +3406,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   if(!e.target.matches || !e.target.matches("[data-resumo]")) return;
-  const r=rascLer(); r.resumoEditado=e.target.innerText.trim(); try{ localStorage.setItem(RASC_KEY,JSON.stringify(r)); }catch(x){}
+  const r=rascLer(); r.resumoEditado=e.target.innerText.trim();arGravar(r);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.classList && e.target.classList.contains("conq-in")){ e.preventDefault(); conqAdicionar(e.target.closest(".conq-ata")); } });
 /* Lista compartilhada entre os momentos do roteiro; dados ficam só no aparelho. */
