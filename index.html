@@ -1374,6 +1374,26 @@ body.com-lateral .lat-bt{display:flex}
 @media(min-width:861px) and (min-height:550px){.sl-fila .fila-inline .fila-lista li{grid-template-columns:36px minmax(140px,1fr) 5em minmax(140px,.5fr) 52px 44px 44px}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{font-size:clamp(18px,1.4vw,26px);height:calc(clamp(44px,5.2vh,60px) - 8px)}}
 @media(max-width:860px){.sl-fila .fila-inline .fila-lista li{height:auto;min-height:78px;grid-template-columns:18px minmax(0,1fr) 38px 28px 28px;grid-template-rows:36px 32px;gap:3px;padding:3px 4px}.sl-fila .fila-localidade{display:grid;grid-template-columns:4.5em minmax(0,1fr);grid-column:2 / -1;grid-row:2;gap:8px}.sl-fila .fila-num,.sl-fila [data-fila-nome],.sl-fila .fila-acoes>*{grid-row:1}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{height:30px;font-size:16px}}
 
+
+.sl-card .sl-conteudo{flex-shrink:0}
+.sl-card .passo:has(details[open]){justify-content:flex-start!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+.sl-card .passo,.ar-opcoes,.geo-lista{scrollbar-width:auto;scrollbar-color:#4796B8 #E2EFF6}
+.sl-card .passo::-webkit-scrollbar,.ar-opcoes::-webkit-scrollbar,.geo-lista::-webkit-scrollbar{width:12px}
+.sl-card .passo::-webkit-scrollbar-thumb,.ar-opcoes::-webkit-scrollbar-thumb,.geo-lista::-webkit-scrollbar-thumb{background:#4796B8;border:3px solid #E2EFF6;border-radius:10px}
+.sl-card .passo::-webkit-scrollbar-track,.ar-opcoes::-webkit-scrollbar-track,.geo-lista::-webkit-scrollbar-track{background:#E2EFF6}
+.ar-opcoes{max-height:min(38vh,300px);overflow-y:scroll;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px}
+.fila-localidade .geo-campo{box-sizing:border-box;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #CBE7F7;border-radius:6px;padding:3px 8px;background:transparent;color:inherit;font:inherit;font-size:16px;text-align:left;cursor:pointer;height:32px;min-height:0}
+.fila-localidade .geo-campo::after{content:'⌄';float:right;margin-left:6px;font-size:.8em;opacity:.7}
+.geo-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:#143B5970;box-sizing:border-box}.geo-overlay[hidden]{display:none}
+.geo-dialog{width:min(440px,100%);max-height:calc(100dvh - 32px);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;min-height:0;background:#fff;color:#174A6B;border:1px solid #CBE7F7;border-radius:20px;box-shadow:0 16px 60px #12395640;padding:18px;font:16px/1.4 Inter,system-ui,sans-serif}
+.geo-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}.geo-cab h3{margin:0;font-size:22px}.geo-cab button{border:0;border-radius:50%;width:40px;height:40px;flex-shrink:0;background:#EDF7FC;color:inherit;font-size:23px;cursor:pointer}
+.geo-busca{width:100%;box-sizing:border-box;border:1px solid #96C8E1;border-radius:10px;padding:12px;color:inherit;font:inherit}.geo-busca:focus{outline:2px solid #2184B540}
+.geo-lista{overflow-y:scroll;overscroll-behavior:contain;max-height:min(48dvh,360px);min-height:60px;scrollbar-gutter:stable;border:1px solid #D7EAF4;border-radius:10px}
+.geo-lista button{display:block;width:100%;border:0;border-bottom:1px solid #E4F0F7;background:#fff;color:inherit;font:inherit;text-align:left;padding:12px;min-height:44px;cursor:pointer}.geo-lista button:hover,.geo-lista button:focus{background:#E7F4FC;outline:2px solid #2184B5;outline-offset:-2px}.geo-lista button[aria-pressed=true]{background:#DDF1FC;font-weight:700}
+.geo-lista p{padding:12px;margin:0}.geo-dialog footer{display:flex;justify-content:flex-end;flex-shrink:0}.geo-dialog .pill{font-size:14px;padding:10px 14px}
+@media(min-width:861px) and (min-height:550px){.sl-fila .fila-localidade .geo-campo{font-size:clamp(18px,1.4vw,26px);height:calc(clamp(44px,5.2vh,60px) - 8px)}}
+@media(max-width:860px){.sl-fila .fila-localidade .geo-campo{height:30px;font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -2959,6 +2979,7 @@ function checarTelaCheia(){
   estavaCheia=agora;
 }
 addEventListener("resize",()=>setTimeout(checarTelaCheia,150));
+document.addEventListener('toggle',e=>{if(e.target.matches('details') && e.target.closest('#sl-card')) requestAnimationFrame(slAjustar);},true);
 document.addEventListener("fullscreenchange",()=>setTimeout(checarTelaCheia,150));
 
 /* ---------- barra lateral de páginas ---------- */
@@ -3049,7 +3070,7 @@ function rvPasso(d){
 }
 let rvTrava=0;
 document.getElementById("slides").addEventListener("wheel",e=>{
-  if(!rvAtivo()) return;
+  if(!rvAtivo() || e.target.closest("input,select,textarea,button,summary,.ar-opcoes,[role=dialog]")) return;
   e.preventDefault();
   if(Math.abs(e.deltaY)<8 || Date.now()<rvTrava) return;
   rvTrava=Date.now()+650;
@@ -3064,6 +3085,7 @@ function slAjustar(){
   const H=palco.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   card.style.width=W+"px"; card.style.height=H+"px";
   const cont=passo.querySelector(".sl-conteudo"); if(!cont) return;
+  if(cont.querySelector('details[open]')){cont.style.zoom=innerWidth<=700?1:Math.max(1,Math.min(1.4,H/500,W/720));passo.style.overflowY="auto";passo.style.justifyContent="flex-start";return;}
   if(passo.classList.contains("ar-etapa-revisao")){ cont.style.zoom=1; passo.style.overflowY="auto"; passo.style.justifyContent="flex-start"; return; }
   if(passo.classList.contains("sl-fila")){ cont.style.zoom=1; passo.style.overflowY="hidden"; passo.style.justifyContent="flex-start"; return; }
   const emPe = innerHeight>innerWidth && innerWidth<=700;
@@ -3102,7 +3124,7 @@ document.addEventListener("click",e=>{
 }, true);
 document.addEventListener("keydown",e=>{
   if($("#slides").hidden || !$("#placa").hidden || e.target.closest("#fila-painel") || e.target.closest("[data-fila-abrir]")) return;
-  if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"") || (document.activeElement&&document.activeElement.isContentEditable)) return;
+  if(/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test((document.activeElement||{}).tagName||"") || (document.activeElement&&document.activeElement.isContentEditable)) return;
   if(["ArrowRight","PageDown"," ","ArrowDown"].includes(e.key)){ e.preventDefault(); if(!rvPasso(1) && e.key!=="ArrowDown") slMostrar(slI+1); }
   else if(["ArrowLeft","PageUp","ArrowUp"].includes(e.key)){ e.preventDefault(); if(!rvPasso(-1) && e.key!=="ArrowUp") slMostrar(slI-1); }
 
@@ -3489,14 +3511,13 @@ function filaAbrir(){
 function filaFechar(){ $("#fila-painel").hidden=true; document.querySelectorAll("[data-fila-abrir]").forEach(b=>b.setAttribute("aria-expanded","false")); }
 function filaRender(){
   const r=rascLer(), itens=filaItens(r), box=$("#fila-painel"), lista=box.querySelector("[data-fila-lista]");
-  if(!document.getElementById('fila-paises')) box.insertAdjacentHTML('beforeend','<datalist id="fila-paises">'+AR_PAISES.map(p=>'<option value="'+p+'"></option>').join('')+'</datalist>');
   // Reuse rows during typing so the cursor and selection are never lost.
   const ids=itens.map(x=>x.id).join(",");
   if(lista.dataset.ids!==ids){
     lista.replaceChildren();
     itens.forEach((item,i)=>{
       const li=document.createElement("li"); li.dataset.filaId=item.id;
-      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-localidade"><select data-fila-uf><option value="">UF</option>'+AR_UFS.map(uf=>'<option value="'+uf+'">'+uf+'</option>').join('')+'</select><input type="text" data-fila-pais list="fila-paises" placeholder="País" maxlength="80" autocomplete="off"></div><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar title="Iniciar partilha"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><label class="fila-check" title="Marcar como concluída"><input type="checkbox" data-fila-feito aria-label="Partilha concluída"><span>Concluída</span></label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-localidade"><button type="button" class="geo-campo" data-fila-uf aria-haspopup="dialog">UF</button><button type="button" class="geo-campo" data-fila-pais aria-haspopup="dialog">País</button></div><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar title="Iniciar partilha"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><label class="fila-check" title="Marcar como concluída"><input type="checkbox" data-fila-feito aria-label="Partilha concluída"><span>Concluída</span></label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
       li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
       li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
       li.querySelector("[data-fila-uf]").setAttribute("aria-label","UF da pessoa "+(i+1));
@@ -3508,7 +3529,7 @@ function filaRender(){
   itens.forEach(item=>{
     const li=Array.from(lista.children).find(el=>el.dataset.filaId===item.id); if(!li) return;
     const input=li.querySelector("[data-fila-nome]"); if(document.activeElement!==input) input.value=item.nome;
-    for(const [sel,k] of [['[data-fila-uf]','uf'],['[data-fila-pais]','pais']]){const campo=li.querySelector(sel);if(document.activeElement!==campo) campo.value=item[k]||'';}
+    for(const [sel,k] of [['[data-fila-uf]','uf'],['[data-fila-pais]','pais']]){const campo=li.querySelector(sel);campo.dataset.valor=item[k]||'';campo.textContent=item[k]||(k==='uf'?'UF':'País');campo.title=campo.textContent;}
     li.classList.toggle("fila-proxima",!filaAtiva && proxima===item);
     li.querySelector("[data-fila-iniciar]").setAttribute("aria-label","Iniciar partilha de "+(item.nome.trim()||"nome não preenchido"));
     li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
@@ -3525,6 +3546,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-fila-adicionar]")){ filaAdicionar(); return; }
   const li=e.target.closest("[data-fila-id]"); if(!li) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===li.dataset.filaId); if(!item) return;
+  const geo=e.target.closest('[data-fila-uf],[data-fila-pais]');if(geo){geoAbrir(item.id,geo.hasAttribute('data-fila-uf')?'uf':'pais',geo);return;}
   if(e.target.closest("[data-fila-iniciar]")){
     if(!item.nome.trim() || item.feito) return;
     filaRetornar=false; fecharPlaca();
@@ -3539,14 +3561,12 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("input",e=>{
-  if(!e.target.matches("[data-fila-nome],[data-fila-pais]")) return;
+  if(!e.target.matches("[data-fila-nome]")) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===e.target.closest("[data-fila-id]").dataset.filaId); if(!item) return;
-  if(e.target.matches('[data-fila-pais]')) item.pais=e.target.value;
-  else {item.nome=e.target.value;if(!item.nome.trim() && item.feito){item.feito=false;r.partilhas=Math.max(0,(r.partilhas||0)-1);}}
+  item.nome=e.target.value;if(!item.nome.trim() && item.feito){item.feito=false;r.partilhas=Math.max(0,(r.partilhas||0)-1);}
   arMensagem='';filaGravar(r);
 });
 document.addEventListener("change",e=>{
-  if(e.target.matches('[data-fila-uf]')){const r=rascLer(),item=filaItens(r).find(x=>x.id===e.target.closest('[data-fila-id]').dataset.filaId);if(item){item.uf=e.target.value;arMensagem='';filaGravar(r);}return;}
   if(!e.target.matches("[data-fila-feito]")) return;
   const r=rascLer(), item=filaItens(r).find(x=>x.id===e.target.closest("[data-fila-id]").dataset.filaId); if(!item || !item.nome.trim()) return;
   const feito=e.target.checked; if(feito===item.feito) return;
@@ -3557,6 +3577,49 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape" && !$("#fila-painel").hidden){ filaFechar(); return; }
   if(e.key==="Enter" && e.target.matches("[data-fila-nome]")){e.preventDefault();filaAdicionar();}
 });
+/* Seleção de localidades: busca e rolagem próprias, sem popups nativos. */
+let geoAlvo=null;
+function geoModal(){
+  let el=document.getElementById('geo-modal');if(el)return el;
+  el=document.createElement('div');el.id='geo-modal';el.className='geo-overlay';el.hidden=true;
+  el.innerHTML='<section class="geo-dialog" role="dialog" aria-modal="true" aria-labelledby="geo-titulo"><header class="geo-cab"><h3 id="geo-titulo"></h3><button type="button" data-geo-fechar aria-label="Fechar seleção">×</button></header><input class="geo-busca" type="search" aria-label="Buscar localidade" autocomplete="off" maxlength="80"><div class="geo-lista" aria-label="Opções de localidades"></div><footer><button type="button" class="pill claro" data-geo-limpar>Limpar seleção</button></footer></section>';
+  document.body.appendChild(el);return el;
+}
+function geoAbrir(id,campo,origem){
+  geoAlvo={id,campo,origem};const el=geoModal();el.querySelector('h3').textContent=campo==='uf'?'Selecionar UF':'Selecionar país';
+  const busca=el.querySelector('.geo-busca');busca.value='';busca.placeholder=campo==='uf'?'Buscar UF (ex.: GO)':'Buscar país';
+  el.hidden=false;geoRender();busca.focus();
+}
+function geoFechar(){const el=document.getElementById('geo-modal');if(el)el.hidden=true;const origem=geoAlvo?.origem;geoAlvo=null;if(origem?.isConnected)origem.focus({preventScroll:true});}
+function geoRender(){
+  if(!geoAlvo)return;const el=geoModal(),busca=el.querySelector('.geo-busca').value.trim(),lista=el.querySelector('.geo-lista');
+  const chave=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const opcoes=geoAlvo.campo==='uf'?AR_UFS:['Brasil',...AR_PAISES.filter(p=>p!=='Brasil')];
+  const item=filaItens(rascLer()).find(x=>x.id===geoAlvo.id),valor=item?.[geoAlvo.campo]||'';
+  const criar=(v,t)=>{const b=document.createElement('button');b.type='button';b.dataset.geoValor=v;b.textContent=t||v;b.setAttribute('aria-pressed',String(chave(v)===chave(valor)));lista.appendChild(b);};
+  lista.replaceChildren();opcoes.filter(v=>chave(v).includes(chave(busca))).forEach(v=>criar(v));
+  if(geoAlvo.campo==='pais'&&busca&&!opcoes.some(v=>chave(v)===chave(busca)))criar(busca,'Usar “'+busca+'”');
+  if(!lista.children.length){const p=document.createElement('p');p.textContent='Nenhuma opção encontrada.';lista.appendChild(p);}
+  lista.scrollTop=0;
+}
+function geoSalvar(valor){if(!geoAlvo)return;const r=rascLer(),item=filaItens(r).find(x=>x.id===geoAlvo.id);if(item){item[geoAlvo.campo]=geoAlvo.campo==='pais'?arPais(valor):valor;arMensagem='';filaGravar(r);}geoFechar();}
+document.addEventListener('input',e=>{if(e.target.matches('#geo-modal .geo-busca'))geoRender();});
+document.addEventListener('click',e=>{
+  if(!geoAlvo)return;
+  if(e.target.id==='geo-modal'||e.target.closest('[data-geo-fechar]')){geoFechar();return;}
+  const v=e.target.closest('[data-geo-valor]');if(v){geoSalvar(v.dataset.geoValor);return;}
+  if(e.target.closest('[data-geo-limpar]'))geoSalvar('');
+});
+document.addEventListener('keydown',e=>{
+  if(!geoAlvo)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();geoFechar();return;}
+  if(e.key==='Tab'){
+    const el=geoModal(),campos=[...el.querySelectorAll('button,input')].filter(x=>!x.disabled&&x.getClientRects().length),primeiro=campos[0],ultimo=campos[campos.length-1];
+    if(e.shiftKey&&document.activeElement===primeiro){e.preventDefault();ultimo.focus();}else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primeiro.focus();}
+  }
+  e.stopPropagation();
+},true);
+
 /* anotações livres (GT de Eventos): ficam salvas no aparelho */
 function notasRender(){ document.querySelectorAll("[data-notas]").forEach(el=>{ if(document.activeElement===el) return; let v=""; try{ v=localStorage.getItem(el.dataset.notas)||""; }catch(e){} el.value=v; }); }
 document.addEventListener("input",e=>{ if(e.target.matches && e.target.matches("[data-notas]")){ try{ localStorage.setItem(e.target.dataset.notas,e.target.value); }catch(x){} } });
