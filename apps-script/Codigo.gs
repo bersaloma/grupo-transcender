@@ -305,9 +305,9 @@ function salvarAtaRegular(d) {
   var numeros=['participantes','partilhas','visitantes','ingressos','conquistas'];
   for(var n=0;n<numeros.length;n++) {var v=a[numeros[n]];if(typeof v!=='number'||!isFinite(v)||Math.floor(v)!==v||v<0||v>100000) return {ok:false,erro:'Números da reunião inválidos.'};}
   if(a.participantes<1) return {ok:false,erro:'Informe o total de participantes.'};
-  var id=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_SHEET_ID');
+  var id=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_SHEET_ID')||'10KC9BhB0TfDunI08hkHtBZQLdhWH1VGmd41__g7aoMQ';
   if(!id) return {ok:false,erro:'A conexão de atas regulares ainda precisa ser configurada. Seu rascunho permanece salvo.'};
-  var titulo=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_ABA')||'Respostas ao formulário 1';
+  var titulo=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_ABA')||'Form Responses 1';
   var lock=LockService.getScriptLock();lock.waitLock(20000);
   try {
     var ss=SpreadsheetApp.openById(id), aba=ss.getSheetByName(titulo);
@@ -324,17 +324,17 @@ function salvarAtaRegular(d) {
       ['Data da Reunião',['Data da Reunião:','Data'],a.data.slice(8,10)+'/'+a.data.slice(5,7)+'/'+a.data.slice(0,4)],
       ['Tipo de Reunião',['Tipo de Reunião:'],a.tipo],
       ['Dia da Semana',['Dia da Semana'],semana],
-      ['Nº total de Participantes',['Nº total de Participantes:','Número de participantes'],a.participantes],
-      ['Nº total de Partilhas',['Nº total de Partilhas:','Número de Partilhas'],a.partilhas],
+      ['Nº total de Participantes',['Nº total de Participantes:','Número de participantes','Nº total de Participantes: SOMENTE NÚMEROS'],a.participantes],
+      ['Nº total de Partilhas',['Nº total de Partilhas:','Número de Partilhas','Nº total de Partilhas: SOMENTE NÚMEROS'],a.partilhas],
       ['Estados',['Estados'],lista(a.estados)],
       ['Países',['Países:','Países'],lista(a.paises)],
-      ['Membros visitantes',['Membros visitantes:','Visitantes'],a.visitantes],
-      ['Nº de Ingresso',['Nº de Ingresso:','Número de ingressos'],a.ingressos],
+      ['Membros visitantes',['Membros visitantes:','Visitantes','Membros visitantes: SÓ PREENCHA SE HOUVER VISITANTES!'],a.visitantes],
+      ['Nº de Ingresso',['Nº de Ingresso:','Número de ingressos','Nº de Ingresso: SÓ PREENCHA SE HOUVER INGRESSO!'],a.ingressos],
       ['Como o recém-chegado chegou à reunião?',['Como o Recém - chegado chegou à reunião?'],lista(a.origens)],
-      ['Troca de Ficha',['Troca de Ficha','Troca de fichas - coloque o tempo limpo'],lista(a.fichas)],
-      ['Observações/comentários',['Observações/comentários','Observações'],limpo(a.observacoes)],
+      ['Troca de Ficha',['Troca de Ficha','Troca de fichas - coloque o tempo limpo','Troca de Ficha Se não houverem conquistas, deixe em branco.'],lista(a.fichas)],
+      ['Observações/comentários',['Observações/comentários','Observações','Observações/comentários Se não houverem comentários, deixe em branco.'],limpo(a.observacoes)],
       ['ID da reunião no site',['ID da reunião no site'],a.id],
-      ['Horário de início',['Horário de início'],a.inicio],
+      ['Horário de início',['Horário de início','Horário da reunião:'],a.inicio],
       ['Nº de conquistas',['Nº de conquistas'],a.conquistas],
       ['Registrado por',['Registrado por'],limpo(a.registrante)],
       ['Resumo da reunião',['Resumo da reunião'],limpo(a.resumo)],
