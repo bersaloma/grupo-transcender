@@ -1351,8 +1351,8 @@ body.com-lateral .lat-bt{display:flex}
 .disc-vazio{font-size:15px;color:var(--indigo-2);margin:0}
 
 .ar-nome-grupo{display:inline-block;max-width:100%;white-space:nowrap}.ar-nome-grupo .ar-nome-balao{max-width:calc(100% - .5em)}
-.ar-nome-balao{display:inline-block;box-sizing:border-box;max-width:100%;min-height:44px;padding:.12em .55em;border:1px solid #EEADC3;border-radius:999px;background:#FCE2EC;color:var(--indigo);font:inherit;font-weight:600;line-height:1.3;vertical-align:baseline;text-align:center;box-shadow:0 2px 7px #D77BA31A;transition:background .15s,border-color .15s}
-.ar-nome-balao::placeholder{color:var(--indigo);opacity:.65}.ar-nome-balao:focus{outline:3px solid #2184B540;outline-offset:2px;border-color:#2184B5;background:#fff}
+.ar-nome-balao{display:inline-block;box-sizing:border-box;max-width:100%;height:1.5em;min-height:0;padding:0 .35em;border:1px solid #EDC7D5;border-radius:999px;background:#FDF0F5;color:var(--indigo);font:inherit;font-weight:inherit;line-height:1.25;vertical-align:baseline;text-align:center;transition:background .15s,border-color .15s}
+.ar-nome-balao::placeholder{color:var(--indigo);opacity:.65}.ar-nome-balao:focus{outline:2px solid #2184B540;outline-offset:1px;border-color:#2184B5;background:#fff}
 .ar-bloco,.ar-revisao{background:#fff;border:1px solid #CBE7F7;border-radius:16px;padding:14px;margin-top:14px;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
 .ar-bloco>summary{font-size:15px;font-weight:700;cursor:pointer;min-height:28px}.ar-bloco[open]>summary{margin-bottom:12px}
 .ar-revisao h4{font:400 24px/1.2 "DM Serif Display",Georgia,serif;color:var(--titulo);margin:0 0 8px}
@@ -3319,7 +3319,7 @@ function arRender(){
   if(!AR_TIPOS[atual]) return;
   const r=rascLer(),m={...arMeta(),...(r.regular||{})};
   document.querySelectorAll('[data-ar-campo]').forEach(el=>{
-    if(el.classList.contains('ar-nome-balao')) el.style.width=Math.max(8,Math.min(22,(m.mod||'').length+2))+'ch';
+    if(el.classList.contains('ar-nome-balao')) el.style.width=Math.max(10,Math.min(24,(m.mod||'').length+3))+'ch';
     if(el===document.activeElement) return;
     const k=el.dataset.arCampo;
     el.value=k==='data'?r.data:k==='fichas'?r.conquistas.join(', '):['participantes','partilhas','visitantes','ingressos','numeroConquistas'].includes(k)?r[k]||0:m[k]||'';
