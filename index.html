@@ -3054,6 +3054,7 @@ function slAjustar(){
   const H=palco.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   card.style.width=W+"px"; card.style.height=H+"px";
   const cont=passo.querySelector(".sl-conteudo"); if(!cont) return;
+  if(passo.classList.contains("ar-etapa-revisao")){ cont.style.zoom=1; passo.style.overflowY="auto"; passo.style.justifyContent="flex-start"; return; }
   if(passo.classList.contains("sl-fila")){ cont.style.zoom=1; passo.style.overflowY="hidden"; passo.style.justifyContent="flex-start"; return; }
   const emPe = innerHeight>innerWidth && innerWidth<=700;
   const padrao = emPe ? 1 : Math.max(0.8, Math.min(1.9, H/430, W/720));   // mesmo tamanho de texto em todos os slides
@@ -3273,7 +3274,7 @@ function arIdentificacao(){return `<div class="ar-grade">${arCampo("data","Data 
 function arPresencas(){return `<div class="ar-grade">${arCampo("participantes","Total de participantes","number")}${arCampo("visitantes","Visitantes","number")}</div><details><summary>Estados presentes</summary>${arChecks("estados",AR_UFS)}</details><details><summary>Países presentes</summary>${arChecks("paises",AR_PAISES)}${arCampo("outrosPaises","Outros países (separados por vírgula)")}</details>`;}
 function arIngressos(){return `<p>Quando soubermos, registramos como a pessoa conheceu a reunião.</p>${arChecks("origens",AR_ORIGENS)}`;}
 function arBloco(nome,conteudo){return `<details class="ar-bloco"><summary>${nome}</summary>${conteudo}<p class="ar-rascunho">Rascunho salvo automaticamente neste aparelho.</p></details>`;}
-function arRevisao(){return `<div class="ar-revisao"><h4>Revisar e salvar ata</h4><p>Conferimos os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao())}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label>${arCampo("registrante","Quem está registrando esta ata")}<label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Nova reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p></div>`;}
+function arRevisao(){return `<div class="ar-revisao"><p>Confira os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao())}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label>${arCampo("registrante","Quem está registrando esta ata")}<label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Nova reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p></div>`;}
 function arMontar(tipo){
   if(!AR_TIPOS[tipo]) return;
   arPreparar(tipo);
@@ -3283,11 +3284,14 @@ function arMontar(tipo){
     if(t==='Boas-vindas') el.insertAdjacentHTML('beforeend',arBloco('Registrar presenças e localidades',arPresencas()));
     if(t==='3ª Tradição') el.insertAdjacentHTML('beforeend',arBloco('Como a pessoa chegou à reunião',arIngressos()));
     if(t==='Encerramento'){
-      el.querySelectorAll('.js-ata').forEach(b=>b.remove());
-      el.insertAdjacentHTML('beforeend',arRevisao());
+      el.querySelectorAll('.js-ata,.contadores,.resumo-ata').forEach(b=>b.remove());
+      el.insertAdjacentHTML('beforeend',`<div class="resumo-ata ar-resumo-publico"><h4>Breve resumo da reunião</h4><p data-resumo-fechamento></p></div>`);
     }
   });
-  arRender();
+  const passos=document.querySelector('#r-passos');
+  const numero=passos.querySelectorAll('.passo').length+1;
+  passos.insertAdjacentHTML('beforeend',`<article class="passo azul ar-etapa-revisao" data-i="${ROTEIROS[tipo].passos.length}"><div class="passo-head"><div class="num">${numero}</div><h3>Revisão da ata</h3></div><p class="ar-privado-aviso">A reunião foi encerrada. Após encerrar o compartilhamento da tela, o servidor confere os dados e envia a ata à planilha.</p><details class="ar-privado"><summary class="pill">Abrir revisão da ata</summary>${arRevisao()}</details></article>`);
+  rascRender();arRender();
 }
 function arDados(r){
   const m={...arMeta(),...(r.regular||{})};
@@ -3389,6 +3393,7 @@ function rascRender(){
   const r=rascLer();
   document.querySelectorAll("[data-cont]").forEach(c=>{ const v=c.querySelector("[data-ct-v]"); if(v) v.textContent=r[c.dataset.cont]||0; });
   document.querySelectorAll("[data-conq-chips]").forEach(el=>{ el.innerHTML=r.conquistas.map((t,i)=>`<span class="conq-chip">${t.replace(/[<>&]/g,"")}<button type="button" data-conq-del="${i}" aria-label="Remover">✕</button></span>`).join(""); });
+  document.querySelectorAll("[data-resumo-fechamento]").forEach(el=>el.textContent=rascTexto(r));
   const txt = r.resumoEditado!=null ? r.resumoEditado : rascTexto(r);
   document.querySelectorAll("[data-resumo]").forEach(el=>{ if(document.activeElement!==el) el.textContent=txt; });
 }
