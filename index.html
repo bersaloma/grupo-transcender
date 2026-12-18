@@ -1350,6 +1350,8 @@ body.com-lateral .lat-bt{display:flex}
 .disc-registro{min-height:64px;padding:12px 28px 12px 12px!important}
 .disc-vazio{font-size:15px;color:var(--indigo-2);margin:0}
 
+.ar-nome-balao{display:inline-block;box-sizing:border-box;max-width:100%;min-height:44px;padding:.12em .55em;border:1px solid #EEADC3;border-radius:999px;background:#FCE2EC;color:var(--indigo);font:inherit;font-weight:600;line-height:1.3;vertical-align:baseline;text-align:center;box-shadow:0 2px 7px #D77BA31A;transition:background .15s,border-color .15s}
+.ar-nome-balao::placeholder{color:var(--indigo);opacity:.65}.ar-nome-balao:focus{outline:3px solid #2184B540;outline-offset:2px;border-color:#2184B5;background:#fff}
 .ar-bloco,.ar-revisao{background:#fff;border:1px solid #CBE7F7;border-radius:16px;padding:14px;margin-top:14px;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
 .ar-bloco>summary{font-size:15px;font-weight:700;cursor:pointer;min-height:28px}.ar-bloco[open]>summary{margin-bottom:12px}
 .ar-revisao h4{font:400 24px/1.2 "DM Serif Display",Georgia,serif;color:var(--titulo);margin:0 0 8px}
@@ -3283,13 +3285,16 @@ function arIdentificacao(revisao=false){return `${revisao?'<p data-ar-contexto><
 function arPresencas(){return `<div class="ar-grade">${arCampo("participantes","Total de participantes","number")}${arCampo("visitantes","Visitantes","number")}</div><details><summary>Estados presentes</summary>${arChecks("estados",AR_UFS)}</details><details><summary>Países presentes</summary>${arChecks("paises",AR_PAISES)}${arCampo("outrosPaises","Outros países (separados por vírgula)")}</details>`;}
 function arIngressos(){return `<p>Quando soubermos, registramos como a pessoa conheceu a reunião.</p>${arChecks("origens",AR_ORIGENS)}`;}
 function arBloco(nome,conteudo){return `<details class="ar-bloco"><summary>${nome}</summary>${conteudo}<p class="ar-rascunho">Rascunho salvo automaticamente neste aparelho.</p></details>`;}
-function arRevisao(){return `<div class="ar-revisao"><p>Confira os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao(true))}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label><label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Nova reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p></div>`;}
+function arRevisao(){return `<div class="ar-revisao"><p>Confira os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao(true))}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label><label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Iniciar outra reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p><p class="ar-rascunho">“Iniciar outra reunião” limpa o rascunho atual para começar um novo registro.</p></div>`;}
 function arMontar(tipo){
   if(!AR_TIPOS[tipo]) return;
   arPreparar(tipo);
   document.querySelectorAll('#r-passos .passo').forEach(el=>{
     const t=el.querySelector('h3')?.textContent;
-    if(t==='Abertura da Reunião') el.insertAdjacentHTML('beforeend',`<div class="ar-bloco">${arIdentificacao()}<button type="button" class="pill claro" data-ar-nova>Nova reunião</button></div>`);
+    if(t==='Abertura da Reunião'){
+      const nome=el.querySelector('.linha-nome');
+      if(nome) nome.outerHTML='<input class="ar-nome-balao" data-ar-campo="mod" type="text" placeholder="seu nome" aria-label="Seu nome na moderação" maxlength="200" autocomplete="given-name" spellcheck="false">';
+    }
     if(t==='Boas-vindas') el.insertAdjacentHTML('beforeend',arBloco('Registrar presenças e localidades',arPresencas()));
     if(t==='3ª Tradição') el.insertAdjacentHTML('beforeend',arBloco('Como a pessoa chegou à reunião',arIngressos()));
     if(t==='Encerramento'){
@@ -3310,6 +3315,7 @@ function arRender(){
   if(!AR_TIPOS[atual]) return;
   const r=rascLer(),m={...arMeta(),...(r.regular||{})};
   document.querySelectorAll('[data-ar-campo]').forEach(el=>{
+    if(el.classList.contains('ar-nome-balao')) el.style.width=Math.max(8,Math.min(22,(m.mod||'').length+2))+'ch';
     if(el===document.activeElement) return;
     const k=el.dataset.arCampo;
     el.value=k==='data'?r.data:k==='fichas'?r.conquistas.join(', '):['participantes','partilhas','visitantes','ingressos','numeroConquistas'].includes(k)?r[k]||0:m[k]||'';
