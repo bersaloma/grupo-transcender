@@ -1369,10 +1369,10 @@ body.com-lateral .lat-bt{display:flex}
 
 
 .fila-localidade{display:flex;gap:8px;grid-column:2;min-width:0}.fila-localidade select,.fila-localidade input{box-sizing:border-box;min-width:0;border:1px solid #CBE7F7;border-radius:6px;padding:3px 6px;background:#fff;color:inherit;font:inherit;font-size:16px;height:32px}.fila-localidade select{width:5em}.fila-localidade input{flex:1;width:8em}
-.sl-fila .fila-inline .fila-lista li{grid-template-columns:24px minmax(100px,1fr) 4.5em minmax(100px,.5fr) 40px 32px 32px}
+.sl-fila .fila-inline .fila-lista li{grid-template-columns:24px minmax(100px,1fr) 8.5em minmax(100px,.5fr) 40px 32px 32px}
 .sl-fila .fila-localidade{display:contents}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{width:100%;font-size:16px;height:32px;background:transparent;border-color:#CBE7F7}.sl-fila .fila-localidade input:focus,.sl-fila .fila-localidade select:focus{outline:2px solid #2184B5;background:#fff}
-@media(min-width:861px) and (min-height:550px){.sl-fila .fila-inline .fila-lista li{grid-template-columns:36px minmax(140px,1fr) 5em minmax(140px,.5fr) 52px 44px 44px}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{font-size:clamp(18px,1.4vw,26px);height:calc(clamp(44px,5.2vh,60px) - 8px)}}
-@media(max-width:860px){.sl-fila .fila-inline .fila-lista li{height:auto;min-height:78px;grid-template-columns:18px minmax(0,1fr) 38px 28px 28px;grid-template-rows:36px 32px;gap:3px;padding:3px 4px}.sl-fila .fila-localidade{display:grid;grid-template-columns:4.5em minmax(0,1fr);grid-column:2 / -1;grid-row:2;gap:8px}.sl-fila .fila-num,.sl-fila [data-fila-nome],.sl-fila .fila-acoes>*{grid-row:1}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{height:30px;font-size:16px}}
+@media(min-width:861px) and (min-height:550px){.sl-fila .fila-inline .fila-lista li{grid-template-columns:36px minmax(140px,1fr) 8.5em minmax(140px,.5fr) 52px 44px 44px}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{font-size:clamp(18px,1.4vw,26px);height:calc(clamp(44px,5.2vh,60px) - 8px)}}
+@media(max-width:860px){.sl-fila .fila-inline .fila-lista li{height:auto;min-height:78px;grid-template-columns:18px minmax(0,1fr) 38px 28px 28px;grid-template-rows:36px 32px;gap:3px;padding:3px 4px}.sl-fila .fila-localidade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column:2 / -1;grid-row:2;gap:8px}.sl-fila .fila-num,.sl-fila [data-fila-nome],.sl-fila .fila-acoes>*{grid-row:1}.sl-fila .fila-localidade select,.sl-fila .fila-localidade input{height:30px;font-size:16px}}
 
 
 .sl-card .sl-conteudo{flex-shrink:0}
@@ -3288,6 +3288,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#convite-mod
 /* Atas regulares: um rascunho por reunião, com revisão antes do envio. */
 const AR_TIPOS={fechada:"Fechada",tematica:"Temática",estudo:"Estudo"};
 const AR_UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const AR_ESTADOS={AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
 const AR_PAISES=["Alemanha","Austrália","Argentina","Brasil","Bélgica","Canadá","Chile","Colômbia","Espanha","Estados Unidos","França","Grécia","Inglaterra","Itália","México","Nova Zelândia","Portugal","Catar","Suécia","Uruguai"];
 const AR_ORIGENS=["Rede social","Site","Cartaz","Placas","Cartão","Instituições governamentais","ONGs","Profissionais","Linha de Ajuda","Membro","Não informado"];
 let arEnviando=false,arMensagem="",rascMemoria=null;
@@ -3310,9 +3311,9 @@ function arPreparar(tipo){
 }
 function arGravar(r){rascMemoria=r;try{localStorage.setItem(RASC_KEY,JSON.stringify(r));}catch(e){arMensagem="Armazenamento do navegador indisponível. Mantenha esta página aberta até salvar a ata.";}}
 function arCampo(k,t,tipo="text",extra=""){return `<label class="ar-campo"><span>${t}</span><input data-ar-campo="${k}" type="${tipo}" ${tipo==="number"?'min="0" max="100000" step="1" inputmode="numeric"':'maxlength="200"'} ${extra}></label>`;}
-function arChecks(k,lista){return `<div class="ar-opcoes">${lista.map(v=>`<label><input type="checkbox" data-ar-lista="${k}" value="${v}">${v}</label>`).join("")}</div>`;}
+function arChecks(k,lista){return `<div class="ar-opcoes">${lista.map(v=>`<label><input type="checkbox" data-ar-lista="${k}" value="${v}">${k==='estados'?(AR_ESTADOS[v]||v):v}</label>`).join("")}</div>`;}
 function arIdentificacao(revisao=false){return `${revisao?'<p data-ar-contexto></p><p class="ar-rascunho">Data e início registrados ao abrir o roteiro. O formato acompanha a reunião escolhida.</p>':''}${arCampo("mod","Seu nome — moderação")}${revisao?arCampo("apoio","Apoio — se houve (opcional)"):''}`;}
-function arPresencas(){return `<div class="ar-grade">${arCampo("participantes","Total de participantes","number")}${arCampo("visitantes","Visitantes","number")}</div><p class="ar-rascunho">UF e país informados na lista de partilhas são incluídos automaticamente.</p><details><summary>Estados presentes</summary>${arChecks("estados",AR_UFS)}</details><details><summary>Países presentes</summary>${arChecks("paises",AR_PAISES)}${arCampo("outrosPaises","Outros países (separados por vírgula)")}</details>`;}
+function arPresencas(){return `<div class="ar-grade">${arCampo("participantes","Total de participantes","number")}${arCampo("visitantes","Visitantes","number")}</div><p class="ar-rascunho">Estado e país informados na lista de partilhas são incluídos automaticamente.</p><details><summary>Estados presentes</summary>${arChecks("estados",AR_UFS)}</details><details><summary>Países presentes</summary>${arChecks("paises",AR_PAISES)}${arCampo("outrosPaises","Outros países (separados por vírgula)")}</details>`;}
 function arIngressos(){return `<p>Quando soubermos, registramos como a pessoa conheceu a reunião.</p>${arChecks("origens",AR_ORIGENS)}`;}
 function arBloco(nome,conteudo){return `<details class="ar-bloco"><summary>${nome}</summary>${conteudo}<p class="ar-rascunho">Rascunho salvo automaticamente neste aparelho.</p></details>`;}
 function arRevisao(){return `<div class="ar-revisao"><p>Confira os dados da reunião antes de registrá-los na planilha.</p>${arBloco("Dados da reunião",arIdentificacao(true))}${arBloco("Participantes, estados e países",arPresencas())}${arBloco("Ingressos",arCampo("ingressos","Número de ingressos","number")+arIngressos())}<div class="ar-grade">${arCampo("partilhas","Partilhas concluídas","number")}${arCampo("numeroConquistas","Conquistas de tempo limpo","number")}</div>${arCampo("fichas","Fichas celebradas (separadas por vírgula)")}<label class="ar-campo"><span>Observações da reunião (opcional)</span><textarea data-ar-campo="observacoes" rows="3" maxlength="3000"></textarea></label><label class="ar-campo" data-ar-pin-wrap hidden><span>Senha de serviço</span><input type="password" data-ar-pin autocomplete="current-password"></label><div class="ar-acoes"><button type="button" class="pill" data-ar-salvar>Salvar ata na planilha</button><button type="button" class="pill claro" data-ar-nova>Iniciar outra reunião</button></div><p class="ar-status" data-ar-status role="status" aria-live="polite"></p><p class="ar-rascunho">Ao corrigir e salvar novamente, atualizamos a mesma ata.</p><p class="ar-rascunho">“Iniciar outra reunião” limpa o rascunho atual para começar um novo registro.</p></div>`;}
@@ -3517,10 +3518,10 @@ function filaRender(){
     lista.replaceChildren();
     itens.forEach((item,i)=>{
       const li=document.createElement("li"); li.dataset.filaId=item.id;
-      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-localidade"><button type="button" class="geo-campo" data-fila-uf aria-haspopup="dialog">UF</button><button type="button" class="geo-campo" data-fila-pais aria-haspopup="dialog">País</button></div><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar title="Iniciar partilha"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><label class="fila-check" title="Marcar como concluída"><input type="checkbox" data-fila-feito aria-label="Partilha concluída"><span>Concluída</span></label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
+      li.innerHTML='<span class="fila-num">'+(i+1)+'</span><input type="text" data-fila-nome maxlength="60" autocomplete="off"><div class="fila-localidade"><button type="button" class="geo-campo" data-fila-uf aria-haspopup="dialog">Estado</button><button type="button" class="geo-campo" data-fila-pais aria-haspopup="dialog">País</button></div><div class="fila-acoes"><button type="button" class="pill claro" data-fila-iniciar title="Iniciar partilha"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><label class="fila-check" title="Marcar como concluída"><input type="checkbox" data-fila-feito aria-label="Partilha concluída"><span>Concluída</span></label><button type="button" class="fila-remover" data-fila-remover aria-label="Remover nome">✕</button></div>';
       li.querySelector("[data-fila-nome]").setAttribute("aria-label","Nome da pessoa "+(i+1));
       li.querySelector("[data-fila-nome]").placeholder="Nome "+(i+1);
-      li.querySelector("[data-fila-uf]").setAttribute("aria-label","UF da pessoa "+(i+1));
+      li.querySelector("[data-fila-uf]").setAttribute("aria-label","Estado da pessoa "+(i+1));
       li.querySelector("[data-fila-pais]").setAttribute("aria-label","País da pessoa "+(i+1));
       lista.appendChild(li);
     }); lista.dataset.ids=ids;
@@ -3529,7 +3530,7 @@ function filaRender(){
   itens.forEach(item=>{
     const li=Array.from(lista.children).find(el=>el.dataset.filaId===item.id); if(!li) return;
     const input=li.querySelector("[data-fila-nome]"); if(document.activeElement!==input) input.value=item.nome;
-    for(const [sel,k] of [['[data-fila-uf]','uf'],['[data-fila-pais]','pais']]){const campo=li.querySelector(sel);campo.dataset.valor=item[k]||'';campo.textContent=item[k]||(k==='uf'?'UF':'País');campo.title=campo.textContent;}
+    for(const [sel,k] of [['[data-fila-uf]','uf'],['[data-fila-pais]','pais']]){const campo=li.querySelector(sel);campo.dataset.valor=item[k]||'';campo.textContent=k==='uf'?(AR_ESTADOS[item[k]]||'Estado'):(item[k]||'País');campo.title=campo.textContent;}
     li.classList.toggle("fila-proxima",!filaAtiva && proxima===item);
     li.querySelector("[data-fila-iniciar]").setAttribute("aria-label","Iniciar partilha de "+(item.nome.trim()||"nome não preenchido"));
     li.classList.toggle("concluida",item.feito); li.classList.toggle("em-andamento",filaAtiva===item.id && !item.feito);
@@ -3586,8 +3587,8 @@ function geoModal(){
   document.body.appendChild(el);return el;
 }
 function geoAbrir(id,campo,origem){
-  geoAlvo={id,campo,origem};const el=geoModal();el.querySelector('h3').textContent=campo==='uf'?'Selecionar UF':'Selecionar país';
-  const busca=el.querySelector('.geo-busca');busca.value='';busca.placeholder=campo==='uf'?'Buscar UF (ex.: GO)':'Buscar país';
+  geoAlvo={id,campo,origem};const el=geoModal();el.querySelector('h3').textContent=campo==='uf'?'Selecionar estado':'Selecionar país';
+  const busca=el.querySelector('.geo-busca');busca.value='';busca.placeholder=campo==='uf'?'Buscar estado (ex.: Goiás)':'Buscar país';
   el.hidden=false;geoRender();busca.focus();
 }
 function geoFechar(){const el=document.getElementById('geo-modal');if(el)el.hidden=true;const origem=geoAlvo?.origem;geoAlvo=null;if(origem?.isConnected)origem.focus({preventScroll:true});}
@@ -3597,7 +3598,8 @@ function geoRender(){
   const opcoes=geoAlvo.campo==='uf'?AR_UFS:['Brasil',...AR_PAISES.filter(p=>p!=='Brasil')];
   const item=filaItens(rascLer()).find(x=>x.id===geoAlvo.id),valor=item?.[geoAlvo.campo]||'';
   const criar=(v,t)=>{const b=document.createElement('button');b.type='button';b.dataset.geoValor=v;b.textContent=t||v;b.setAttribute('aria-pressed',String(chave(v)===chave(valor)));lista.appendChild(b);};
-  lista.replaceChildren();opcoes.filter(v=>chave(v).includes(chave(busca))).forEach(v=>criar(v));
+  const rotulo=v=>geoAlvo.campo==='uf'?(AR_ESTADOS[v]||v):v;
+  lista.replaceChildren();opcoes.filter(v=>chave(v+' '+rotulo(v)).includes(chave(busca))).forEach(v=>criar(v,rotulo(v)));
   if(geoAlvo.campo==='pais'&&busca&&!opcoes.some(v=>chave(v)===chave(busca)))criar(busca,'Usar “'+busca+'”');
   if(!lista.children.length){const p=document.createElement('p');p.textContent='Nenhuma opção encontrada.';lista.appendChild(p);}
   lista.scrollTop=0;
