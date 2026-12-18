@@ -88,6 +88,7 @@ function doPost(e) {
     // senha opcional: só é exigida se existir a propriedade PIN nas Propriedades do script
     if (pin && String(d.pin || '') !== String(pin)) return json({ ok: false, erro: 'Senha de serviço incorreta.' });
     if (d.acao === 'ata') return json(criarAta(d));
+    if (d.acao === 'ata_regular') return json(salvarAtaRegular(d));
     if (!d.autor || !d.grupo || !d.encargo) return json({ ok: false, erro: 'Dados incompletos.' });
 
     const lock = LockService.getScriptLock();
@@ -291,4 +292,71 @@ function norm(s) { return String(s || '').trim().toLowerCase(); }
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* Atas regulares. A propriedade ATA_REGULAR_SHEET_ID aponta para a planilha de respostas. */
+function salvarAtaRegular(d) {
+  var a = d.ata || {}, permitidos = ['Fechada','Temática','Estudo'];
+  if (!/^ata-[a-z0-9-]{20,80}$/i.test(String(a.id || ''))) return {ok:false,erro:'Identificação da reunião inválida.'};
+  if (permitidos.indexOf(a.tipo) < 0 || !a.moderacao || !a.apoio || !a.registrante) return {ok:false,erro:'Confira o tipo da reunião, a moderação, o apoio e quem está registrando.'};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.data || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.inicio || '')) return {ok:false,erro:'Data ou horário inválido.'};
+  var dia = new Date(a.data+'T12:00:00Z');
+  if (isNaN(dia.getTime()) || Utilities.formatDate(dia,'UTC','yyyy-MM-dd') !== a.data) return {ok:false,erro:'Data da reunião inválida.'};
+  var numeros=['participantes','partilhas','visitantes','ingressos','conquistas'];
+  for(var n=0;n<numeros.length;n++) {var v=a[numeros[n]];if(typeof v!=='number'||!isFinite(v)||Math.floor(v)!==v||v<0||v>100000) return {ok:false,erro:'Números da reunião inválidos.'};}
+  if(a.participantes<1) return {ok:false,erro:'Informe o total de participantes.'};
+  var id=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_SHEET_ID')||'10KC9BhB0TfDunI08hkHtBZQLdhWH1VGmd41__g7aoMQ';
+  if(!id) return {ok:false,erro:'A conexão de atas regulares ainda precisa ser configurada. Seu rascunho permanece salvo.'};
+  var titulo=PropertiesService.getScriptProperties().getProperty('ATA_REGULAR_ABA')||'Form Responses 1';
+  var lock=LockService.getScriptLock();lock.waitLock(20000);
+  try {
+    var ss=SpreadsheetApp.openById(id), aba=ss.getSheetByName(titulo);
+    if(!aba) return {ok:false,erro:'A aba de respostas não foi encontrada. Seu rascunho permanece salvo.'};
+    var cab=aba.getRange(1,1,1,Math.max(1,aba.getLastColumn())).getDisplayValues()[0];
+    var chave=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');};
+    var limpo=function(v){var t=String(v==null?'':v).slice(0,5000);return /^[\s]*[=+@-]/.test(t)?"'"+t:t;};
+    var lista=function(v){return Array.isArray(v)?v.map(limpo).join(', '):limpo(v);};
+    var agora=new Date(), semana=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][dia.getUTCDay()];
+    var campos=[
+      ['Carimbo de data/hora',['Column 1','Carimbo de data/hora','Timestamp'],agora],
+      ['Moderação (HOST)',['Moderação (HOST):','Moderação','Coordenador(a)'],limpo(a.moderacao)],
+      ['Apoio (CO-HOST)',['Apoio (CO-HOST):','Apoio'],limpo(a.apoio)],
+      ['Data da Reunião',['Data da Reunião:','Data'],a.data.slice(8,10)+'/'+a.data.slice(5,7)+'/'+a.data.slice(0,4)],
+      ['Tipo de Reunião',['Tipo de Reunião:'],a.tipo],
+      ['Dia da Semana',['Dia da Semana'],semana],
+      ['Nº total de Participantes',['Nº total de Participantes:','Número de participantes','Nº total de Participantes: SOMENTE NÚMEROS'],a.participantes],
+      ['Nº total de Partilhas',['Nº total de Partilhas:','Número de Partilhas','Nº total de Partilhas: SOMENTE NÚMEROS'],a.partilhas],
+      ['Estados',['Estados'],lista(a.estados)],
+      ['Países',['Países:','Países'],lista(a.paises)],
+      ['Membros visitantes',['Membros visitantes:','Visitantes','Membros visitantes: SÓ PREENCHA SE HOUVER VISITANTES!'],a.visitantes],
+      ['Nº de Ingresso',['Nº de Ingresso:','Número de ingressos','Nº de Ingresso: SÓ PREENCHA SE HOUVER INGRESSO!'],a.ingressos],
+      ['Como o recém-chegado chegou à reunião?',['Como o Recém - chegado chegou à reunião?'],lista(a.origens)],
+      ['Troca de Ficha',['Troca de Ficha','Troca de fichas - coloque o tempo limpo','Troca de Ficha Se não houverem conquistas, deixe em branco.'],lista(a.fichas)],
+      ['Observações/comentários',['Observações/comentários','Observações','Observações/comentários Se não houverem comentários, deixe em branco.'],limpo(a.observacoes)],
+      ['ID da reunião no site',['ID da reunião no site'],a.id],
+      ['Horário de início',['Horário de início','Horário da reunião:'],a.inicio],
+      ['Nº de conquistas',['Nº de conquistas'],a.conquistas],
+      ['Registrado por',['Registrado por'],limpo(a.registrante)],
+      ['Resumo da reunião',['Resumo da reunião'],limpo(a.resumo)],
+      ['Atualizado em',['Atualizado em'],agora]
+    ];
+    var indices=[], antigos=cab.length;
+    campos.forEach(function(c){
+      var aceitos=[c[0]].concat(c[1]).map(chave), ix=-1;
+      for(var j=0;j<cab.length;j++) if(aceitos.indexOf(chave(cab[j]))>=0){ix=j;break;}
+      if(ix<0){ix=cab.length;cab.push(c[0]);} indices.push(ix);
+    });
+    if(cab.length>aba.getMaxColumns()) aba.insertColumnsAfter(aba.getMaxColumns(),cab.length-aba.getMaxColumns());
+    if(cab.length>antigos) aba.getRange(1,antigos+1,1,cab.length-antigos).setValues([cab.slice(antigos)]);
+    var colunaId=indices[15]+1, ultima=aba.getLastRow(), encontrada=null;
+    if(ultima>1) encontrada=aba.getRange(2,colunaId,ultima-1,1).createTextFinder(a.id).matchEntireCell(true).findNext();
+    var linha=encontrada?encontrada.getRow():ultima+1;
+    if(linha>aba.getMaxRows()) aba.insertRowsAfter(aba.getMaxRows(),1);
+    // Reserva o ID antes dos demais campos: uma repetição após falha parcial atualiza a mesma linha.
+    aba.getRange(linha,colunaId).setValue(a.id);
+    // Atualiza somente as colunas conhecidas; preserva eventuais fórmulas e colunas extras.
+    campos.forEach(function(c,i){if(i===15 || (encontrada && i===0)) return;aba.getRange(linha,indices[i]+1).setValue(c[2]);});
+    SpreadsheetApp.flush();
+    return {ok:true,id:a.id,salvoEm:agora.toISOString(),atualizada:!!encontrada,url:ss.getUrl()+'#gid='+aba.getSheetId()+'&range=A'+linha};
+  } finally {lock.releaseLock();}
 }
