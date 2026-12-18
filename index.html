@@ -1350,6 +1350,7 @@ body.com-lateral .lat-bt{display:flex}
 .disc-registro{min-height:64px;padding:12px 28px 12px 12px!important}
 .disc-vazio{font-size:15px;color:var(--indigo-2);margin:0}
 
+.ar-nome-grupo{display:inline-block;max-width:100%;white-space:nowrap}.ar-nome-grupo .ar-nome-balao{max-width:calc(100% - .5em)}
 .ar-nome-balao{display:inline-block;box-sizing:border-box;max-width:100%;min-height:44px;padding:.12em .55em;border:1px solid #EEADC3;border-radius:999px;background:#FCE2EC;color:var(--indigo);font:inherit;font-weight:600;line-height:1.3;vertical-align:baseline;text-align:center;box-shadow:0 2px 7px #D77BA31A;transition:background .15s,border-color .15s}
 .ar-nome-balao::placeholder{color:var(--indigo);opacity:.65}.ar-nome-balao:focus{outline:3px solid #2184B540;outline-offset:2px;border-color:#2184B5;background:#fff}
 .ar-bloco,.ar-revisao{background:#fff;border:1px solid #CBE7F7;border-radius:16px;padding:14px;margin-top:14px;color:var(--indigo);font-family:Inter,system-ui,sans-serif}
@@ -3293,7 +3294,10 @@ function arMontar(tipo){
     const t=el.querySelector('h3')?.textContent;
     if(t==='Abertura da Reunião'){
       const nome=el.querySelector('.linha-nome');
-      if(nome) nome.outerHTML='<input class="ar-nome-balao" data-ar-campo="mod" type="text" placeholder="seu nome" aria-label="Seu nome na moderação" maxlength="200" autocomplete="given-name" spellcheck="false">';
+      if(nome){
+        const texto=nome.nextSibling;if(texto?.nodeType===3 && texto.textContent.startsWith(',')) texto.textContent=texto.textContent.slice(1);
+        nome.outerHTML='<span class="ar-nome-grupo"><input class="ar-nome-balao" data-ar-campo="mod" type="text" placeholder="seu nome" aria-label="Seu nome na moderação" maxlength="200" autocomplete="given-name" spellcheck="false">,</span>';
+      }
     }
     if(t==='Boas-vindas') el.insertAdjacentHTML('beforeend',arBloco('Registrar presenças e localidades',arPresencas()));
     if(t==='3ª Tradição') el.insertAdjacentHTML('beforeend',arBloco('Como a pessoa chegou à reunião',arIngressos()));
