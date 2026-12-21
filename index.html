@@ -1965,7 +1965,8 @@ const revela = (lista,rotulo,cls="") => `<div class="revela ${cls}" data-revela 
   <div class="rv-pe"><div class="rv-prog"><span style="width:${100/lista.length}%"></span></div><span class="rv-cont">1 de ${lista.length}</span><span class="rv-dica">Role para ver a próxima</span></div></div>`;
 const AVISOS = [
   {img:"gteventos-23-12-2026.svg", copiar:"gteventos"},
-  {img:"diversitona.jpg", copiar:"diversitona"}
+  {img:"diversitona.jpg", copiar:"diversitona"},
+  {img:"tematica-passo-3-26-12-2026.svg", copiar:"tematicaPasso3"}
 ];
 const avisosRevela = lista => `<div class="revela avisos-rv" data-revela data-k="0" data-fim="">${lista.map((a,i)=>`<div class="rv-item${i===0?" on":""}" data-copiar="${a.copiar||""}">
     <button type="button" class="av-img" data-convite="assets/convites/${a.img}" aria-label="Ampliar convite"><img src="assets/convites/${a.img}" alt="" width="1080" height="1080" onload="slAjustar()"></button></div>`).join("")}
@@ -3249,6 +3250,14 @@ document.addEventListener("click",e=>{
 
 /* textos completos dos avisos, para colar no chat do Zoom */
 const AVISO_TXT = {
+  tematicaPasso3: `🦋 REUNIÃO TEMÁTICA
+Passo 3 — por Juliana (SP)
+Grupo Transcender de Narcóticos Anônimos
+
+📅 Sábado, 26/12/2026
+⏰ Às 19h
+
+Esperamos vocês!`,
   gteventos: `🦋 REUNIÃO DO GT DE EVENTOS
 Grupo Transcender de Narcóticos Anônimos
 
